@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Урок — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=5" />
+<link rel="stylesheet" href="assets/style.css?v=6" />
 </head>
 <body>
-<script src="assets/common.js?v=5"></script>
+<script src="assets/common.js?v=6"></script>
 <script>mountHeader('courses.html');</script>
 
 <main class="container">
@@ -23,6 +23,7 @@
 
   <div class="lesson-layout">
     <div class="stack" id="lessonBody"></div>
+    <div id="lessonRecs"></div>
     <aside>
       <div class="panel side-card" id="quizPanel">
         <h2>Проверьте себя</h2>
@@ -76,8 +77,12 @@ function renderLesson(t){
 
 function runQuiz(t){
   let i = 0, score = 0;
+  const wrongSources = [];
   function paint(){
     if (i >= t.quiz.length){
+      touchStreak();
+      document.getElementById('lessonRecs').innerHTML =
+        recommendationsHTML(wrongSources.length ? wrongSources : ['tense:' + t.key]);
       const next = all[(all.findIndex(x => x.key === t.key) + 1) % all.length];
       quiz.innerHTML = '<div class="result"><div class="big">' + score + ' / ' + t.quiz.length + '</div>' +
         '<p>' + (score === t.quiz.length ? 'Отлично! Всё верно.' : score >= t.quiz.length / 2 ? 'Хорошо! Можно повторить урок.' : 'Начните с объяснения выше и попробуйте ещё раз.') + '</p>' +
@@ -108,6 +113,7 @@ function runQuiz(t){
           fb.className = 'feedback ok';
           fb.innerHTML = '✓ Верно!<span class="why">' + esc(q.why) + '</span>';
         } else {
+          wrongSources.push('tense:' + t.key);
           btn.classList.add('wrong');
           quiz.querySelectorAll('.opt')[q.a].classList.add('correct');
           fb.className = 'feedback bad';

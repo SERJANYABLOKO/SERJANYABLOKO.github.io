@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Задания — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=5" />
+<link rel="stylesheet" href="assets/style.css?v=6" />
 </head>
 <body>
-<script src="assets/common.js?v=5"></script>
+<script src="assets/common.js?v=6"></script>
 <script>mountHeader('tasks.html');</script>
 
 <main class="container">
@@ -21,6 +21,7 @@
     <button class="tab active" data-mode="tenses">Времена</button>
     <button class="tab" data-mode="words">Слова</button>
     <button class="tab" data-mode="random">Рандом (и то, и то)</button>
+    <button class="tab" data-mode="typing">Ввод текста ✍️</button>
   </div>
 
   <div class="levels" id="levels">
@@ -38,6 +39,7 @@
   <div class="panel task-panel" id="taskPanel">
     <div class="empty">Загружаем задания…</div>
   </div>
+  <div id="taskRecs"></div>
 </main>
 
 <script>
@@ -45,7 +47,11 @@ mountFooter();
 const panel = document.getElementById('taskPanel');
 let mode = 'tenses', level = 1;
 let tenseData = [], wordData = [];
-let questions = [], i = 0, score = 0;
+let questions = [], i = 0, score = 0, wrongSources = [];
+
+function normalize(s){
+  return String(s || '').trim().toLowerCase().replace(/[.!?]+$/, '').replace(/\s+/g, ' ');
+}
 
 function shuffle(a){
   const b = a.slice();
@@ -65,19 +71,40 @@ function wordQuestions(lv, count){
     const others = shuffle(wordData.filter(x => x.ru !== w.ru)).slice(0, 3).map(x => x.ru);
     const opts = shuffle([w.ru].concat(others));
     return { q:'Что значит «' + w.word + '»?', opts:opts, a:opts.indexOf(w.ru),
-             why:'«' + w.word + '» — ' + w.ru + '.', kind:'Слова' };
+             why:'«' + w.word + '» — ' + w.ru + '.', kind:'Слова', source:'word' };
   });
 }
 function tenseQuestions(lv, count){
   const pool = [];
   tenseData.forEach(t => t.quiz.forEach(q => {
-    if (q.level === lv) pool.push({q:q.q, opts:q.opts, a:q.a, why:q.why, kind:t.name});
+    if (q.level === lv) pool.push({q:q.q, opts:q.opts, a:q.a, why:q.why, kind:t.name, source:'tense:' + t.key});
   }));
   return shuffle(pool).slice(0, count);
+}
+function typingQuestions(lv, count){
+  const out = [];
+  const words = shuffle(wordData.filter(w => wordLevel(w) === lv));
+  words.slice(0, Math.ceil(count / 2)).forEach(w => {
+    if (w.v2 && Math.random() < 0.5){
+      out.push({ q:'Введите форму V2 глагола «' + w.word + '»', answer:w.v2,
+                 why:'V1 — ' + w.word + ', V2 — ' + w.v2 + ', V3 — ' + w.v3 + '.',
+                 kind:'Неправильные глаголы', source:'word', type:'typing' });
+    } else {
+      out.push({ q:'Напишите английское слово: «' + w.ru + '»', answer:w.word,
+                 why:'«' + w.word + '» — ' + w.ru + '.', kind:'Слова',
+                 source:'word', type:'typing' });
+    }
+  });
+  tenseQuestions(lv, Math.floor(count / 2)).forEach(q => {
+    out.push({ q:q.q, answer:q.opts[q.a], why:q.why, kind:q.kind,
+               source:q.source, type:'typing' });
+  });
+  return shuffle(out).slice(0, count);
 }
 function buildSet(){
   if (mode === 'tenses') return tenseQuestions(level, 8);
   if (mode === 'words') return wordQuestions(level, 8);
+  if (mode === 'typing') return typingQuestions(level, 8);
   return shuffle(tenseQuestions(level, 4).concat(wordQuestions(level, 4))).slice(0, 8);
 }
 function bestText(){
@@ -86,55 +113,97 @@ function bestText(){
 }
 function intro(){
   panel.innerHTML =
-    '<div class="task-top"><span>' + (mode === 'tenses' ? 'Грамматика' : mode === 'words' ? 'Лексика' : 'Грамматика + лексика') + ' · уровень ' + level + '</span><span class="score-pill">8 вопросов</span></div>' +
+    '<div class="task-top"><span>' + (mode === 'tenses' ? 'Грамматика' : mode === 'words' ? 'Лексика' : mode === 'typing' ? 'Ввод текста' : 'Грамматика + лексика') + ' · уровень ' + level + '</span><span class="score-pill">8 вопросов</span></div>' +
     '<h2 class="section-title" style="font-size:1.3rem">Готовы начать?</h2>' +
-    '<p class="section-sub">По каждому ответу будет краткое объяснение.</p>' +
+    '<p class="section-sub">' + (mode === 'typing' ? 'Введите ответ сами — без вариантов. По каждому ответу будет объяснение.' : 'По каждому ответу будет краткое объяснение.') + '</p>' +
     '<div class="task-best">' + bestText() + '</div>' +
     '<button class="btn" id="startBtn">Начать задания →</button>';
   document.getElementById('startBtn').onclick = () => {
     questions = buildSet();
     if (!questions.length){ panel.innerHTML = '<div class="empty">Для этого уровня пока нет вопросов.</div>'; return; }
-    i = 0; score = 0; paint();
+    i = 0; score = 0; wrongSources = []; paint();
   };
 }
 function paint(){
   if (i >= questions.length){
     saveTaskResult(mode + ':' + level, score, questions.length);
+    const st = touchStreak();
+    const recs = wrongSources.length ? wrongSources
+      : [(questions[0] && questions[0].source) || 'word'];
+    document.getElementById('taskRecs').innerHTML = recommendationsHTML(recs);
     panel.innerHTML = '<div class="result"><div class="big">' + score + ' / ' + questions.length + '</div>' +
       '<p>' + (score === questions.length ? 'Идеально! Все ответы верны.' : score >= questions.length / 2 ? 'Хороший результат! Попробуйте другой уровень.' : 'Пока не очень — попробуйте ещё раз, получится лучше.') + '</p>' +
+      '<p class="task-best">🔥 Серия: ' + st.current + ' ' + (st.current === 1 ? 'день' : 'дней') + ' · рекорд ' + st.best + '</p>' +
       '<button class="btn" id="againBtn">Ещё раз ↻</button> <button class="btn ghost" id="backBtn">К выбору</button></div>';
-    document.getElementById('againBtn').onclick = () => { questions = buildSet(); i = 0; score = 0; paint(); };
-    document.getElementById('backBtn').onclick = intro;
+    document.getElementById('againBtn').onclick = () => { questions = buildSet(); i = 0; score = 0; wrongSources = []; document.getElementById('taskRecs').innerHTML = ''; paint(); };
+    document.getElementById('backBtn').onclick = () => { document.getElementById('taskRecs').innerHTML = ''; intro(); };
     return;
   }
   const q = questions[i];
+  const isTyping = q.type === 'typing';
+  const answerHTML = isTyping
+    ? '<input class="type-input" id="answerInput" placeholder="Введите ответ на английском…" autocomplete="off" spellcheck="false" />' +
+      '<div class="type-actions"><button class="btn small" id="checkBtn">Проверить</button><button class="btn ghost small" id="hintBtn">Подсказка</button></div>'
+    : '<div class="opts">' + q.opts.map((o, n) => '<button class="opt" data-n="' + n + '">' + esc(o) + '</button>').join('') + '</div>';
   panel.innerHTML =
     '<div class="task-top"><span>Вопрос ' + (i + 1) + ' из ' + questions.length + ' · ' + esc(q.kind) + '</span><span class="score-pill">★ ' + score + '</span></div>' +
     '<div class="progress-line"><i style="width:' + (i / questions.length * 100) + '%"></i></div>' +
     '<div class="task-q">' + esc(q.q) + '</div>' +
-    '<div class="opts">' + q.opts.map((o, n) => '<button class="opt" data-n="' + n + '">' + esc(o) + '</button>').join('') + '</div>' +
+    answerHTML +
     '<div class="feedback" id="fb"></div>' +
     '<div class="quiz-foot"><span></span><button class="btn small" id="nextBtn">' + (i === questions.length - 1 ? 'Результат →' : 'Далее →') + '</button></div>';
   const fb = document.getElementById('fb');
-  panel.querySelectorAll('.opt').forEach(btn => {
-    btn.onclick = () => {
-      if (btn.dataset.locked) return;
-      panel.querySelectorAll('.opt').forEach(b => b.dataset.locked = '1');
-      const n = Number(btn.dataset.n);
-      if (n === q.a){
+
+  if (isTyping){
+    const input = document.getElementById('answerInput');
+    const check = () => {
+      if (input.dataset.locked) return;
+      input.dataset.locked = '1';
+      input.disabled = true;
+      if (normalize(input.value) === normalize(q.answer)){
         score++;
-        btn.classList.add('correct');
+        input.classList.add('correct');
         panel.querySelector('.score-pill').textContent = '★ ' + score;
         fb.className = 'feedback ok';
         fb.innerHTML = '✓ Верно!<span class="why">' + esc(q.why) + '</span>';
       } else {
-        btn.classList.add('wrong');
-        panel.querySelectorAll('.opt')[q.a].classList.add('correct');
+        wrongSources.push(q.source || 'word');
+        input.classList.add('wrong');
         fb.className = 'feedback bad';
-        fb.innerHTML = '✗ Правильно: ' + esc(q.opts[q.a]) + '<span class="why">' + esc(q.why) + '</span>';
+        fb.innerHTML = '✗ Правильно: ' + esc(q.answer) + '<span class="why">' + esc(q.why) + '</span>';
       }
     };
-  });
+    document.getElementById('checkBtn').onclick = check;
+    input.onkeydown = e => { if (e.key === 'Enter') check(); };
+    document.getElementById('hintBtn').onclick = () => {
+      if (input.dataset.locked) return;
+      const a = String(q.answer);
+      fb.className = 'feedback';
+      fb.innerHTML = '<span class="why">Подсказка: ' + esc(a.charAt(0)) + '•••• (' + a.length + ' букв)</span>';
+    };
+    setTimeout(() => input.focus(), 0);
+  } else {
+    panel.querySelectorAll('.opt').forEach(btn => {
+      btn.onclick = () => {
+        if (btn.dataset.locked) return;
+        panel.querySelectorAll('.opt').forEach(b => b.dataset.locked = '1');
+        const n = Number(btn.dataset.n);
+        if (n === q.a){
+          score++;
+          btn.classList.add('correct');
+          panel.querySelector('.score-pill').textContent = '★ ' + score;
+          fb.className = 'feedback ok';
+          fb.innerHTML = '✓ Верно!<span class="why">' + esc(q.why) + '</span>';
+        } else {
+          wrongSources.push(q.source || 'word');
+          btn.classList.add('wrong');
+          panel.querySelectorAll('.opt')[q.a].classList.add('correct');
+          fb.className = 'feedback bad';
+          fb.innerHTML = '✗ Правильно: ' + esc(q.opts[q.a]) + '<span class="why">' + esc(q.why) + '</span>';
+        }
+      };
+    });
+  }
   document.getElementById('nextBtn').onclick = () => { i++; paint(); };
 }
 
@@ -154,8 +223,8 @@ document.getElementById('levels').onclick = e => {
 };
 
 Promise.all([
-  apiGet('data/tenses.json?v=5'),
-  apiGet('data/words.json?v=5')
+  apiGet('data/tenses.json?v=6'),
+  apiGet('data/words.json?v=6')
 ]).then(([t, w]) => { tenseData = t.tenses; wordData = w; intro(); })
   .catch(err => { panel.innerHTML = '<div class="empty">Ошибка загрузки: ' + esc(err.message) + '</div>'; });
 </script>

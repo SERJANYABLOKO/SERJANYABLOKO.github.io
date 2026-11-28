@@ -38,6 +38,93 @@ function saveTaskResult(key, score, total){
   saveProgress(p);
 }
 
+/* --- серия дней (streak) --- */
+function dateStr(d){
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function getStreak(){
+  const s = getProgress().streak;
+  return s || {current:0, best:0, last:''};
+}
+function touchStreak(){
+  const p = getProgress();
+  const today = dateStr(new Date());
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const s = p.streak || {current:0, best:0, last:''};
+  if (s.last !== today){
+    s.current = s.last === dateStr(y) ? (s.current || 0) + 1 : 1;
+    s.last = today;
+    s.best = Math.max(s.best || 0, s.current);
+  }
+  p.streak = s;
+  saveProgress(p);
+  return s;
+}
+
+/* --- рекомендации после теста --- */
+const RULE_TITLES = {
+  'irregular-verbs':'Неправильные глаголы', 'articles':'Артикли a / an / the',
+  'to-be':'Глагол to be', 'do-does':'Do / does / did',
+  'third-person-s':'Окончание -s', 'ing-form':'Форма V-ing',
+  'signal-words':'Сигналные слова', 'perfect-vs-past':'Perfect или Past?',
+  'word-order':'Порядок слов в вопросе', 'modals':'Модальные глаголы'
+};
+const TENSE_NAMES = {
+  'present-simple':'Present Simple', 'present-continuous':'Present Continuous',
+  'present-perfect':'Present Perfect', 'present-perfect-continuous':'Present Perfect Continuous',
+  'past-simple':'Past Simple', 'past-continuous':'Past Continuous',
+  'past-perfect':'Past Perfect', 'past-perfect-continuous':'Past Perfect Continuous',
+  'future-simple':'Future Simple', 'future-continuous':'Future Continuous',
+  'future-perfect':'Future Perfect', 'future-perfect-continuous':'Future Perfect Continuous'
+};
+const TENSE_RULES = {
+  'present-simple':['third-person-s','do-does','signal-words'],
+  'present-continuous':['to-be','ing-form','signal-words'],
+  'present-perfect':['perfect-vs-past','irregular-verbs'],
+  'present-perfect-continuous':['signal-words','irregular-verbs'],
+  'past-simple':['irregular-verbs','signal-words'],
+  'past-continuous':['to-be','signal-words'],
+  'past-perfect':['irregular-verbs','perfect-vs-past'],
+  'past-perfect-continuous':['irregular-verbs','signal-words'],
+  'future-simple':['modals','signal-words'],
+  'future-continuous':['to-be','ing-form'],
+  'future-perfect':['irregular-verbs','perfect-vs-past'],
+  'future-perfect-continuous':['irregular-verbs','ing-form']
+};
+function buildRecommendations(sources){
+  const counts = {};
+  (sources || []).forEach(s => { if (s) counts[s] = (counts[s] || 0) + 1; });
+  const ordered = Object.keys(counts).sort((a,b) => counts[b] - counts[a]);
+  const out = [], seen = new Set();
+  function add(title, href, sub){
+    if (seen.has(href)) return;
+    seen.add(href);
+    out.push({title:title, href:href, sub:sub});
+  }
+  ordered.forEach(src => {
+    if (src === 'word'){
+      add('Словарь 1000 слов', 'words.html', 'Повторите лексику');
+    } else if (src.indexOf('rule:') === 0){
+      const k = src.slice(5);
+      add(RULE_TITLES[k] || 'Правило', 'rule.html?r=' + k, 'Повторить правило');
+    } else if (src.indexOf('tense:') === 0){
+      const k = src.slice(6);
+      add('Урок: ' + (TENSE_NAMES[k] || k), 'lesson.html?t=' + k, 'Вернуться к уроку');
+      (TENSE_RULES[k] || []).slice(0,2).forEach(rk =>
+        add(RULE_TITLES[rk] || rk, 'rule.html?r=' + rk, 'Связанное правило'));
+    }
+  });
+  if (!out.length) add('Все правила', 'rules.html', 'Выберите тему для повторения');
+  return out.slice(0,4);
+}
+function recommendationsHTML(sources){
+  const recs = buildRecommendations(sources);
+  if (!recs.length) return '';
+  return '<div class="recs"><h3>💡 Рекомендуем повторить</h3><div class="recs-grid">' +
+    recs.map(r => '<a href="' + r.href + '" class="rec"><b>' + esc(r.title) + '</b><span>' + esc(r.sub) + '</span></a>').join('') +
+    '</div></div>';
+}
+
 async function apiGet(path){
   const res = await fetch(path, {cache:'no-store'});
   if (!res.ok) throw new Error('Не удалось загрузить ' + path + ' (HTTP ' + res.status + ')');
@@ -57,9 +144,11 @@ function headerHTML(active){
   const nav = links.map(([href,label]) =>
     '<a href="' + href + '"' + (active === href ? ' class="active"' : '') + '>' + label + '</a>'
   ).join('');
+  const st = getStreak();
+  const streakChip = st.current > 0 ? '<span class="streak-chip" title="Рекорд: ' + (st.best || st.current) + ' дней">🔥 ' + st.current + '</span>' : '';
   const user = s
-    ? '<div class="user-area"><span class="user-chip"><span class="avatar">' + (s.name || s.login).charAt(0).toUpperCase() + '</span>' + (s.name || s.login) + '</span><button class="logout" id="logoutBtn">Выйти</button></div>'
-    : '<div class="user-area"><a href="login.html" class="btn small">Войти</a></div>';
+    ? '<div class="user-area">' + streakChip + '<span class="user-chip"><span class="avatar">' + (s.name || s.login).charAt(0).toUpperCase() + '</span>' + (s.name || s.login) + '</span><button class="logout" id="logoutBtn">Выйти</button></div>'
+    : '<div class="user-area">' + streakChip + '<a href="login.html" class="btn small">Войти</a></div>';
   return '<header class="header"><div class="container">' +
     '<a href="index.html" class="logo"><span class="icon">SL</span>Serjant <span>Lab</span></a>' +
     '<nav class="nav" id="mainNav">' + nav + '</nav>' +

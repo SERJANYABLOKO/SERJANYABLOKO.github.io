@@ -49,6 +49,19 @@ button{cursor:pointer}
 .btn.small{padding:8px 14px;font-size:.78rem}
 .btn.block{width:100%;text-align:center}
 .user-chip{display:flex;align-items:center;gap:8px;background:var(--soft);color:var(--primary-dark);padding:7px 12px;border-radius:999px;font-size:.8rem;font-weight:700}
+.streak-chip{background:var(--orange-soft);color:var(--orange);padding:7px 11px;border-radius:999px;font-size:.8rem;font-weight:800;white-space:nowrap}
+.recs{margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+.recs h3{font-size:1rem;margin-bottom:12px}
+.recs-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.rec{display:flex;flex-direction:column;gap:2px;border:1px solid var(--border);border-radius:11px;padding:12px 14px;background:var(--card);transition:.2s}
+.rec:hover{border-color:var(--primary);transform:translateY(-2px)}
+.rec b{font-size:.85rem}
+.rec span{font-size:.74rem;color:var(--muted)}
+.type-input{width:100%;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;padding:12px 14px;font-size:.9rem;outline:none}
+.type-input:focus{border-color:var(--primary)}
+.type-input.correct{border-color:var(--green);background:var(--green-soft)}
+.type-input.wrong{border-color:var(--red);background:var(--wrong-bg)}
+.type-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .avatar{width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:.72rem}
 .logout{border:0;background:none;color:var(--muted);font-size:.76rem;text-decoration:underline}
 .logout:hover{color:var(--red)}

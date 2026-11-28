@@ -6,10 +6,10 @@
 <title>Serjant Lab — английский простыми словами</title>
 <meta name="description" content="Бесплатные уроки всех времён английского, словарь на 1000 слов и личный прогресс." />
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=5" />
+<link rel="stylesheet" href="assets/style.css?v=6" />
 </head>
 <body>
-<script src="assets/common.js?v=5"></script>
+<script src="assets/common.js?v=6"></script>
 <script>mountHeader('index.html');</script>
 
 <main class="container">
@@ -74,14 +74,18 @@ const card = document.getElementById('progressCard');
 const sub = document.getElementById('progressSub');
 const s = getSession();
 const p = getProgress();
-const done = Object.keys(p).length;
+const st = getStreak();
+const done = Object.keys(p).filter(k => TENSE_NAMES[k]).length;
+const streakRow = '<div class="mini-row"><b>🔥 ' + st.current + '</b><span>дней подряд · рекорд ' + st.best + '</span></div>';
 if (s){
   sub.textContent = 'Вы вошли как ' + (s.name || s.login) + '. Ваши результаты сохраняются в этом браузере.';
   card.innerHTML = '<div class="mini-row"><b>' + done + ' / 12</b><span>времён пройдено</span></div>' +
+    streakRow +
     '<div class="progress-line"><i style="width:' + Math.round(done / 12 * 100) + '%"></i></div>' +
     '<div class="actions"><a href="courses.html" class="btn small">Продолжить обучение</a></div>';
 } else {
   card.innerHTML = '<p style="color:var(--muted);font-size:.88rem">Без входа задания тоже работают, но результат не сохранится.</p>' +
+    streakRow +
     '<div class="actions"><a href="login.html" class="btn small">Войти в аккаунт</a><a href="courses.html" class="btn light small">Учиться без входа</a></div>';
 }
 </script>
