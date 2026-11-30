@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Вход — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=19" />
+<link rel="stylesheet" href="assets/style.css?v=20" />
 </head>
 <body>
-<script src="assets/common.js?v=19"></script>
+<script src="assets/common.js?v=20"></script>
 <script>mountHeader('login.html');</script>
 
 <main class="container">
@@ -23,6 +23,7 @@
         <button type="submit" class="btn block">Войти →</button>
         <div class="error" id="error"></div>
       </form>
+      <div class="register-box" id="registerBox"></div>
       <div class="demo">
         <b>Демо-аккаунты</b><br>
         <code>student / 123456</code> <button type="button" class="fill" data-login="student" data-pass="123456">подставить</button><br>
@@ -44,19 +45,63 @@ document.querySelectorAll('.fill').forEach(b => b.onclick = () => {
   document.getElementById('password').value = b.dataset.pass;
 });
 
-let users = [];
-apiGet('data/users.json').then(data => { users = data.users; }).catch(err => {
+let users = [], loaded = false;
+const REG_KEY = 'el_registered_users';
+function registered(){
+  try { return JSON.parse(localStorage.getItem(REG_KEY) || '[]'); }
+  catch(e){ return []; }
+}
+function allUsers(){ return users.concat(registered()); }
+function doLogin(u){
+  saveSession({ login:u.login, name:u.name });
+  location.href = new URLSearchParams(location.search).get('next') === 'profile' ? 'profile.html' : 'index.html';
+}
+function tryLogin(login, pass){
+  const u = allUsers().find(x => x.login.toLowerCase() === login);
+  if (!u) return {state:'notfound'};
+  if (u.password !== pass) return {state:'badpass'};
+  return {state:'ok', user:u};
+}
+function showRegister(login, pass){
+  const box = document.getElementById('registerBox');
+  box.classList.add('show');
+  box.innerHTML = '<b>Логин «' + esc(login) + '» не найден</b>' +
+    '<p>Создать аккаунт с этим логином и паролем? Новые аккаунты хранятся в этом браузере.</p>' +
+    '<div class="type-actions"><button class="btn small" id="registerConfirm">Подтвердить регистрацию</button>' +
+    '<button class="btn ghost small" id="loginConfirm">Подтвердить вход</button></div>' +
+    '<div class="error" id="registerMsg"></div>';
+  document.getElementById('registerConfirm').onclick = () => {
+    const msg = document.getElementById('registerMsg');
+    if (login.length < 3){ msg.textContent = 'Логин слишком короткий — минимум 3 символа.'; return; }
+    if (pass.length < 4){ msg.textContent = 'Пароль слишком короткий — минимум 4 символа.'; return; }
+    const list = registered();
+    if (list.some(x => x.login.toLowerCase() === login)){ msg.textContent = 'Такой логин уже зарегистрирован.'; return; }
+    const u = {login:login, password:pass, name:login};
+    list.push(u);
+    localStorage.setItem(REG_KEY, JSON.stringify(list));
+    doLogin(u);
+  };
+  document.getElementById('loginConfirm').onclick = () => {
+    const r = tryLogin(login, pass);
+    if (r.state === 'ok') doLogin(r.user);
+    else document.getElementById('registerMsg').textContent = 'Вход не подтверждён — подтвердите регистрацию.';
+  };
+}
+apiGet('data/users.json').then(data => { users = data.users; loaded = true; }).catch(err => {
   document.getElementById('error').textContent = 'Не удалось загрузить аккаунты: ' + err.message;
 });
 document.getElementById('loginForm').onsubmit = e => {
   e.preventDefault();
   const login = document.getElementById('login').value.trim().toLowerCase();
   const pass = document.getElementById('password').value;
-  const u = users.find(x => x.login.toLowerCase() === login && x.password === pass);
   const err = document.getElementById('error');
-  if (!u){ err.textContent = 'Неверный логин или пароль.'; return; }
-  saveSession({ login:u.login, name:u.name });
-  location.href = new URLSearchParams(location.search).get('next') === 'profile' ? 'profile.html' : 'index.html';
+  if (!loaded){ err.textContent = 'Загружаем аккаунты…'; return; }
+  const r = tryLogin(login, pass);
+  if (r.state === 'ok'){ doLogin(r.user); return; }
+  document.getElementById('registerBox').classList.remove('show');
+  if (r.state === 'badpass'){ err.textContent = 'Неверный пароль.'; return; }
+  err.textContent = '';
+  showRegister(login, pass);
 };
 </script>
 </body>

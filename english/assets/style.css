@@ -256,6 +256,10 @@ td:first-child{font-weight:700;color:var(--primary);width:34px}
 .demo code{font-family:ui-monospace,Consolas,monospace;background:var(--card);padding:2px 6px;border-radius:5px}
 .demo button{margin-left:6px;border:0;background:none;color:var(--primary);font-size:.78rem;text-decoration:underline}
 .error{color:var(--red);font-size:.82rem;margin-top:12px;min-height:20px}
+.register-box{display:none;margin-top:16px;padding:16px;border:1px dashed var(--primary);border-radius:12px;background:var(--soft)}
+.register-box.show{display:block}
+.register-box b{font-size:.88rem}
+.register-box p{color:var(--muted);font-size:.8rem;margin:6px 0 12px}
 .notice{font-size:.75rem;color:var(--muted);margin-top:18px;line-height:1.5}
 .msg{background:var(--green-soft);color:var(--green);border-radius:10px;padding:12px 14px;font-size:.84rem;margin-bottom:16px}
 
