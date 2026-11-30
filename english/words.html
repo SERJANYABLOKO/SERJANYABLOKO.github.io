@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>1000 слов — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=12" />
+<link rel="stylesheet" href="assets/style.css?v=13" />
 </head>
 <body>
-<script src="assets/common.js?v=12"></script>
+<script src="assets/common.js?v=13"></script>
 <script>mountHeader('words.html');</script>
 
 <main class="container">
@@ -100,7 +100,7 @@ document.getElementById('randomBtn').onclick = () => {
   modal.classList.add('open');
 };
 
-apiGet('data/words.json?v=12').then(data => {
+apiGet('data/words.json?v=13').then(data => {
   words = data;
   const cats = [...new Set(words.map(w => w.cat))].sort();
   category.innerHTML = '<option value="all">Все темы</option>' + cats.map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('');
