@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Профиль — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=17" />
+<link rel="stylesheet" href="assets/style.css?v=18" />
 </head>
 <body>
-<script src="assets/common.js?v=17"></script>
+<script src="assets/common.js?v=18"></script>
 <script>mountHeader('profile.html');</script>
 
 <main class="container">
@@ -26,41 +26,74 @@ const session = getSession();
 
 const OPTIONS = {
   skin: { title:'Цвет кожи', items:[
-    {id:'#f1c27d', label:'Светлая', cost:0},
-    {id:'#e0ac69', label:'Средняя', cost:5},
-    {id:'#8d5524', label:'Тёмная', cost:5},
-    {id:'#ffdbac', label:'Очень светлая', cost:5}
+    {id:'#fff0dc', label:'Фарфоровая', cost:0},
+    {id:'#f1c27d', label:'Светлая', cost:50},
+    {id:'#e0ac69', label:'Средняя', cost:50},
+    {id:'#c68642', label:'Загорелая', cost:50},
+    {id:'#8d5524', label:'Тёмная', cost:50},
+    {id:'#5c3317', label:'Очень тёмная', cost:50}
   ]},
-  hair: { title:'Волосы', items:[
+  hair: { title:'Цвет волос', items:[
     {id:'#2b1d0e', label:'Тёмные', cost:0},
-    {id:'#b5651d', label:'Рыжие', cost:10},
-    {id:'#e2c044', label:'Светлые', cost:10},
-    {id:'#6b7280', label:'Седые', cost:10}
+    {id:'#5b3a1e', label:'Каштановые', cost:100},
+    {id:'#b5651d', label:'Рыжие', cost:100},
+    {id:'#e2c044', label:'Светлые', cost:100},
+    {id:'#6b7280', label:'Седые', cost:100},
+    {id:'#ff7eb6', label:'Розовые', cost:100}
+  ]},
+  hairStyle: { title:'Причёска', items:[
+    {id:'short', label:'Короткая', cost:0},
+    {id:'long', label:'Длинная', cost:100},
+    {id:'curly', label:'Кудри', cost:100},
+    {id:'spiky', label:'Ёжик', cost:100},
+    {id:'bob', label:'Боб', cost:100},
+    {id:'bald', label:'Без волос', cost:100}
   ]},
   outfit: { title:'Одежда', items:[
     {id:'#4f6ef7', label:'Синяя', cost:0},
-    {id:'#129c6e', label:'Зелёная', cost:10},
-    {id:'#e58a0b', label:'Оранжевая', cost:10},
-    {id:'#a855f7', label:'Фиолетовая', cost:10}
+    {id:'#129c6e', label:'Зелёная', cost:100},
+    {id:'#e58a0b', label:'Оранжевая', cost:100},
+    {id:'#a855f7', label:'Фиолетовая', cost:100},
+    {id:'#d94b5b', label:'Красная', cost:100},
+    {id:'#334155', label:'Тёмная', cost:100}
   ]},
   bg: { title:'Фон', items:[
     {id:'#eef2ff', label:'Голубой', cost:0},
-    {id:'#e7f8f1', label:'Мятный', cost:10},
-    {id:'#fff5e3', label:'Тёплый', cost:10},
-    {id:'#2b3350', label:'Тёмный', cost:10}
+    {id:'#e7f8f1', label:'Мятный', cost:100},
+    {id:'#fff5e3', label:'Тёплый', cost:100},
+    {id:'#2b3350', label:'Тёмный', cost:100},
+    {id:'#fce7f3', label:'Розовый', cost:100},
+    {id:'#f1f5f9', label:'Серый', cost:100}
   ]},
   hat: { title:'Головной убор', items:[
     {id:'none', label:'Без шапки', cost:0},
-    {id:'cap', label:'Кепка', cost:15},
-    {id:'crown', label:'Корона', cost:30}
+    {id:'cap', label:'Кепка', cost:150},
+    {id:'crown', label:'Корона', cost:300},
+    {id:'beanie', label:'Шапка', cost:150},
+    {id:'helmet', label:'Шлем', cost:200},
+    {id:'party', label:'Праздничная', cost:150}
   ]},
   glasses: { title:'Очки', items:[
     {id:'none', label:'Без очков', cost:0},
-    {id:'round', label:'Круглые', cost:15},
-    {id:'square', label:'Квадратные', cost:20}
+    {id:'round', label:'Круглые', cost:150},
+    {id:'square', label:'Квадратные', cost:150},
+    {id:'oval', label:'Овальные', cost:150},
+    {id:'sun', label:'Солнцезащитные', cost:200},
+    {id:'mono', label:'Монокль', cost:150}
   ]}
 };
 
+function hairShape(style, color){
+  if (style === 'bald') return '';
+  if (style === 'long') return '<path d="M52 100 Q52 18 120 18 Q188 18 188 100 L188 182 Q172 160 166 108 Q120 74 74 108 Q68 160 52 182 Z" fill="' + color + '"/>';
+  if (style === 'curly'){
+    return [[64,66,21],[84,46,23],[110,38,23],[136,38,23],[160,46,23],[180,66,21],[58,92,18],[182,92,18]]
+      .map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '" fill="' + color + '"/>').join('');
+  }
+  if (style === 'spiky') return '<path d="M56 100 L50 58 L76 78 L70 34 L96 66 L110 22 L130 64 L154 32 L150 76 L176 56 L182 100 Z" fill="' + color + '"/>';
+  if (style === 'bob') return '<path d="M50 100 Q50 24 120 24 Q190 24 190 100 L190 166 Q176 148 172 102 Q120 74 68 102 Q64 148 50 166 Z" fill="' + color + '"/>';
+  return '<path d="M56 104 Q56 26 120 26 Q184 26 184 104 Q166 68 120 68 Q74 68 56 104 Z" fill="' + color + '"/>';
+}
 function avatarSVG(a){
   let extras = '';
   if (a.hat === 'cap'){
@@ -68,11 +101,23 @@ function avatarSVG(a){
               '<path d="M182 86 Q220 90 232 104 Q210 112 182 100 Z" fill="#b7354a"/>';
   } else if (a.hat === 'crown'){
     extras += '<path d="M62 74 L74 34 L96 58 L120 22 L144 58 L166 34 L178 74 Z" fill="#f5c518" stroke="#d9a800" stroke-width="3" stroke-linejoin="round"/>';
+  } else if (a.hat === 'beanie'){
+    extras += '<path d="M56 84 Q58 18 120 18 Q182 18 184 84 Z" fill="#0ea5e9"/><rect x="52" y="80" width="136" height="18" rx="9" fill="#0284c7"/>';
+  } else if (a.hat === 'helmet'){
+    extras += '<path d="M54 92 Q56 22 120 22 Q184 22 186 92 Q120 66 54 92 Z" fill="#94a3b8"/><path d="M58 90 Q120 72 182 90" stroke="#64748b" stroke-width="6" fill="none"/>';
+  } else if (a.hat === 'party'){
+    extras += '<path d="M120 8 L162 82 L78 82 Z" fill="#a855f7"/><circle cx="120" cy="8" r="9" fill="#f5c518"/><circle cx="104" cy="60" r="6" fill="#f5c518"/><circle cx="138" cy="52" r="6" fill="#22d3ee"/>';
   }
   if (a.glasses === 'round'){
     extras += '<g fill="none" stroke="#243049" stroke-width="5"><circle cx="94" cy="112" r="18"/><circle cx="146" cy="112" r="18"/><path d="M112 110 Q120 104 128 110"/></g>';
   } else if (a.glasses === 'square'){
     extras += '<g fill="none" stroke="#243049" stroke-width="5"><rect x="76" y="98" width="36" height="28" rx="6"/><rect x="128" y="98" width="36" height="28" rx="6"/><path d="M112 108 H128"/></g>';
+  } else if (a.glasses === 'oval'){
+    extras += '<g fill="none" stroke="#243049" stroke-width="5"><ellipse cx="94" cy="112" rx="21" ry="15"/><ellipse cx="146" cy="112" rx="21" ry="15"/><path d="M115 110 H125"/></g>';
+  } else if (a.glasses === 'sun'){
+    extras += '<g fill="#1f2937" fill-opacity=".8" stroke="#111827" stroke-width="4"><ellipse cx="94" cy="112" rx="21" ry="16"/><ellipse cx="146" cy="112" rx="21" ry="16"/><path d="M115 108 H125" stroke-width="5"/></g>';
+  } else if (a.glasses === 'mono'){
+    extras += '<g fill="none" stroke="#243049" stroke-width="5"><circle cx="146" cy="112" r="21"/><path d="M125 110 L100 104"/></g>';
   }
   return '<svg class="avatar-svg" viewBox="0 0 240 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Персонаж профиля">' +
     '<rect width="240" height="250" rx="20" fill="' + a.bg + '"/>' +
@@ -82,7 +127,7 @@ function avatarSVG(a){
     '<ellipse cx="54" cy="112" rx="11" ry="14" fill="' + a.skin + '"/>' +
     '<ellipse cx="186" cy="112" rx="11" ry="14" fill="' + a.skin + '"/>' +
     '<ellipse cx="120" cy="108" rx="64" ry="72" fill="' + a.skin + '"/>' +
-    '<path d="M56 104 Q56 26 120 26 Q184 26 184 104 Q166 68 120 68 Q74 68 56 104 Z" fill="' + a.hair + '"/>' +
+    hairShape(a.hairStyle || 'short', a.hair) +
     '<circle cx="97" cy="110" r="6" fill="#20283c"/><circle cx="143" cy="110" r="6" fill="#20283c"/>' +
     '<path d="M101 142 Q120 158 139 142" stroke="#9b4b4b" stroke-width="5" fill="none" stroke-linecap="round"/>' +
     extras + '</svg>';
@@ -93,7 +138,7 @@ function render(){
     root.innerHTML = '<div class="panel" style="max-width:460px;margin:0 auto;text-align:center">' +
       '<h2 style="margin-bottom:10px">Войдите в аккаунт</h2>' +
       '<p style="color:var(--muted);font-size:.88rem;margin-bottom:20px">Персонаж и его настройки привязаны к вашему профилю.</p>' +
-      '<a href="login.html" class="btn">Войти →</a></div>';
+      '<a href="login.html?next=profile" class="btn">Войти →</a></div>';
     return;
   }
   const avatar = getAvatar();

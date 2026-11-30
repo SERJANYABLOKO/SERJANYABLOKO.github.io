@@ -46,8 +46,8 @@ function spendStars(n){
   return true;
 }
 const DEFAULT_AVATAR = {
-  skin:'#f1c27d', hair:'#2b1d0e', outfit:'#4f6ef7', bg:'#eef2ff',
-  hat:'none', glasses:'none'
+  skin:'#f1c27d', hair:'#2b1d0e', hairStyle:'short', outfit:'#4f6ef7',
+  bg:'#eef2ff', hat:'none', glasses:'none'
 };
 function getAvatar(){ return Object.assign({}, DEFAULT_AVATAR, getProgress().avatar || {}); }
 function getOwnedItems(){ return getProgress().owned || []; }
@@ -172,8 +172,7 @@ function headerHTML(active){
     ['rules.html','Правила'],
     ['tasks.html','Задания'],
     ['words.html','1000 слов'],
-    ['profile.html','Профиль'],
-    ['login.html','Вход']
+    ['profile.html','Профиль']
   ];
   const nav = links.map(([href,label]) =>
     '<a href="' + href + '"' + (active === href ? ' class="active"' : '') + '>' + label + '</a>'
@@ -183,7 +182,7 @@ function headerHTML(active){
   const starChip = '<span class="star-chip" title="Ваш баланс звёзд">⭐ <b data-star-balance>' + getStars() + '</b></span>';
   const user = s
     ? '<div class="user-area">' + starChip + streakChip + '<a href="profile.html" class="user-chip"><span class="avatar">' + (s.name || s.login).charAt(0).toUpperCase() + '</span>' + (s.name || s.login) + '</a><button class="logout" id="logoutBtn">Выйти</button></div>'
-    : '<div class="user-area">' + starChip + streakChip + '<a href="login.html" class="btn small">Войти</a></div>';
+    : '<div class="user-area">' + starChip + streakChip + '<a href="profile.html" class="btn small">Профиль</a></div>';
   return '<header class="header"><div class="container">' +
     '<a href="index.html" class="logo"><span class="icon">SL</span>Serjant <span>Lab</span></a>' +
     '<nav class="nav" id="mainNav">' + nav + '</nav>' +
