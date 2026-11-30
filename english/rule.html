@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Правило — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=7" />
+<link rel="stylesheet" href="assets/style.css?v=8" />
 </head>
 <body>
-<script src="assets/common.js?v=7"></script>
+<script src="assets/common.js?v=8"></script>
 <script>mountHeader('rules.html');</script>
 
 <main class="container">
@@ -85,11 +85,11 @@ function setupSecret(){
       '</table>';
   }
   search.oninput = draw;
-  apiGet('data/irregular.json?v=7').then(d => { verbs = d.verbs; draw(); })
+  apiGet('data/irregular.json?v=8').then(d => { verbs = d.verbs; draw(); })
     .catch(err => { table.innerHTML = '<div class="empty">Ошибка: ' + esc(err.message) + '</div>'; });
 }
 
-apiGet('data/rules.json?v=7').then(data => {
+apiGet('data/rules.json?v=8').then(data => {
   const n = data.rules.findIndex(x => x.key === key);
   renderRule(data.rules[n < 0 ? 0 : n], n < 0 ? 0 : n);
 }).catch(err => {
