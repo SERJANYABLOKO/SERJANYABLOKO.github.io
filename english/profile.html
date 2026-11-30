@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Профиль — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=18" />
+<link rel="stylesheet" href="assets/style.css?v=19" />
 </head>
 <body>
-<script src="assets/common.js?v=18"></script>
+<script src="assets/common.js?v=19"></script>
 <script>mountHeader('profile.html');</script>
 
 <main class="container">
@@ -148,6 +148,11 @@ function render(){
       '<h3>' + esc(session.name || session.login) + '</h3>' +
       '<p>⭐ ' + getStars() + ' на балансе</p>' +
       '<div class="mini-row"><b>🔥 ' + getStreak().current + '</b><span>дней подряд</span></div>' +
+      '<section class="panel profile-panel" style="margin-top:18px;text-align:left"><h2>Промокод</h2>' +
+      '<div class="hint">Введите код и получите 10 000 ⭐.</div>' +
+      '<input class="input" id="promoInput" placeholder="Промокод" />' +
+      '<button class="btn small block" id="promoBtn" style="margin-top:10px">Применить</button>' +
+      '<div class="not-enough" id="promoMsg"></div></section>' +
     '</div><div>' +
       Object.keys(OPTIONS).map(part => {
         const cfg = OPTIONS[part];
@@ -186,6 +191,21 @@ function render(){
       render();
     };
   });
+
+  document.getElementById('promoBtn').onclick = () => {
+    const msg = document.getElementById('promoMsg');
+    const code = document.getElementById('promoInput').value.trim().toUpperCase();
+    const p = getProgress();
+    if (code !== 'SERJANT10000'){ msg.textContent = 'Неверный промокод.'; return; }
+    if (p.promoUsed){ msg.textContent = 'Этот промокод уже использован.'; return; }
+    p.promoUsed = true;
+    saveProgress(p);
+    addStars(10000);
+    msg.textContent = 'Готово! +10 000 ⭐ начислено на баланс.';
+    document.getElementById('promoInput').value = '';
+    const balance = document.querySelector('.avatar-stage p');
+    if (balance) balance.textContent = '⭐ ' + getStars() + ' на балансе';
+  };
 }
 
 // Первоначальные детали считаются уже купленными
