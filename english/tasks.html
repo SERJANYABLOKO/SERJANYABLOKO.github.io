@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Задания — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=10" />
+<link rel="stylesheet" href="assets/style.css?v=11" />
 </head>
 <body>
-<script src="assets/common.js?v=10"></script>
+<script src="assets/common.js?v=11"></script>
 <script>mountHeader('tasks.html');</script>
 
 <main class="container">
@@ -35,7 +35,7 @@
       <span class="lv">Уровень 3</span><b>Сложный</b><span>Сложные конструкции и длинные слова</span>
     </button>
   </div>
-  <p class="section-sub" style="margin:-8px 0 18px">Баланс наград: слова — 1–3 ⭐ · времена — 2–4 ⭐ · ввод текста — 3–5 ⭐ за верный ответ.</p>
+  <p class="section-sub" style="margin:-8px 0 18px">1–5 ⭐ за верный ответ.</p>
 
   <div class="panel task-panel" id="taskPanel">
     <div class="empty">Загружаем задания…</div>
@@ -237,8 +237,8 @@ document.getElementById('levels').onclick = e => {
 };
 
 Promise.all([
-  apiGet('data/tenses.json?v=10'),
-  apiGet('data/words.json?v=10')
+  apiGet('data/tenses.json?v=11'),
+  apiGet('data/words.json?v=11')
 ]).then(([t, w]) => { tenseData = t.tenses; wordData = w; intro(); })
   .catch(err => { panel.innerHTML = '<div class="empty">Ошибка загрузки: ' + esc(err.message) + '</div>'; });
 </script>
