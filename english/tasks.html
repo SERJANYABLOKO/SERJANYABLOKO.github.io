@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Задания — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=14" />
+<link rel="stylesheet" href="assets/style.css?v=16" />
 </head>
 <body>
-<script src="assets/common.js?v=14"></script>
+<script src="assets/common.js?v=16"></script>
 <script>mountHeader('tasks.html');</script>
 
 <main class="container">
@@ -68,7 +68,14 @@ function shuffle(a){
   }
   return b;
 }
+const EASY_OVERRIDE = {
+  'public transport': 1,
+  'passenger': 2,
+  'temperature': 2
+};
 function wordLevel(w){
+  const low = w.word.toLowerCase();
+  if (EASY_OVERRIDE[low]) return EASY_OVERRIDE[low];
   const n = w.word.length;
   return n <= 5 ? 1 : n <= 8 ? 2 : 3;
 }
@@ -100,8 +107,32 @@ const TOO_EASY = new Set([
 function hardWords(lv){
   return wordData.filter(w => wordLevel(w) === lv && !TOO_EASY.has(w.word.toLowerCase()));
 }
+function usedWords(){
+  try { return JSON.parse(sessionStorage.getItem('el_used_words') || '[]'); }
+  catch(e){ return []; }
+}
+function pickWords(lv, count){
+  const pool = hardWords(lv);
+  const used = usedWords();
+  let fresh = pool.filter(w => used.indexOf(w.word) < 0);
+  if (fresh.length < count){
+    sessionStorage.removeItem('el_used_words');
+    fresh = pool.slice();
+  }
+  const picked = [], themes = new Set();
+  shuffle(fresh).forEach(w => {
+    if (picked.length >= count || themes.has(w.cat)) return;
+    picked.push(w); themes.add(w.cat);
+  });
+  shuffle(fresh).forEach(w => {
+    if (picked.length >= count || picked.indexOf(w) >= 0) return;
+    picked.push(w);
+  });
+  sessionStorage.setItem('el_used_words', JSON.stringify(used.concat(picked.map(w => w.word)).slice(-300)));
+  return picked;
+}
 function wordQuestions(lv, count){
-  const pool = shuffle(hardWords(lv));
+  const pool = pickWords(lv, count);
   return pool.slice(0, count).map(w => {
     const others = shuffle(wordData.filter(x => x.ru !== w.ru)).slice(0, 3).map(x => x.ru);
     const opts = shuffle([w.ru].concat(others));
@@ -118,8 +149,8 @@ function tenseQuestions(lv, count){
 }
 function typingQuestions(lv, count){
   const out = [];
-  const words = shuffle(hardWords(lv));
-  words.slice(0, Math.ceil(count / 2)).forEach(w => {
+  const words = pickWords(lv, Math.ceil(count / 2));
+  words.forEach(w => {
     if (w.v2 && Math.random() < 0.5){
       out.push({ q:'Введите форму V2 глагола «' + w.word + '»', answer:w.v2,
                  why:'V1 — ' + w.word + ', V2 — ' + w.v2 + ', V3 — ' + w.v3 + '.',
@@ -265,8 +296,8 @@ document.getElementById('levels').onclick = e => {
 };
 
 Promise.all([
-  apiGet('data/tenses.json?v=14'),
-  apiGet('data/words.json?v=14')
+  apiGet('data/tenses.json?v=16'),
+  apiGet('data/words.json?v=16')
 ]).then(([t, w]) => { tenseData = t.tenses; wordData = w; intro(); })
   .catch(err => { panel.innerHTML = '<div class="empty">Ошибка загрузки: ' + esc(err.message) + '</div>'; });
 </script>
