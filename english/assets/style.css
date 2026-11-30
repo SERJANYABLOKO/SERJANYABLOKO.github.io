@@ -50,6 +50,8 @@ button{cursor:pointer}
 .btn.block{width:100%;text-align:center}
 .user-chip{display:flex;align-items:center;gap:8px;background:var(--soft);color:var(--primary-dark);padding:7px 12px;border-radius:999px;font-size:.8rem;font-weight:700}
 .streak-chip{background:var(--orange-soft);color:var(--orange);padding:7px 11px;border-radius:999px;font-size:.8rem;font-weight:800;white-space:nowrap}
+.star-chip{background:var(--soft);color:var(--primary-dark);padding:7px 11px;border-radius:999px;font-size:.8rem;font-weight:800;white-space:nowrap}
+.star-chip b{font-size:.85rem}
 .recs{margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
 .recs h3{font-size:1rem;margin-bottom:12px}
 .recs-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}

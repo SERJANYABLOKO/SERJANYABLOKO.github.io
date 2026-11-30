@@ -24,6 +24,19 @@ function getProgress(){
   catch(e){ return {}; }
 }
 function saveProgress(p){ localStorage.setItem(progressKey(), JSON.stringify(p)); }
+
+/* --- валюта профиля: звёзды --- */
+function getStars(){ return getProgress().stars || 0; }
+function addStars(n){
+  const p = getProgress();
+  p.stars = (p.stars || 0) + n;
+  saveProgress(p);
+  updateStarChips(p.stars);
+  return p.stars;
+}
+function updateStarChips(value){
+  document.querySelectorAll('[data-star-balance]').forEach(el => el.textContent = value);
+}
 function markLessonDone(key, score, total){
   const p = getProgress();
   const old = p[key];
@@ -146,9 +159,10 @@ function headerHTML(active){
   ).join('');
   const st = getStreak();
   const streakChip = st.current > 0 ? '<span class="streak-chip" title="Рекорд: ' + (st.best || st.current) + ' дней">🔥 ' + st.current + '</span>' : '';
+  const starChip = '<span class="star-chip" title="Ваш баланс звёзд">⭐ <b data-star-balance>' + getStars() + '</b></span>';
   const user = s
-    ? '<div class="user-area">' + streakChip + '<span class="user-chip"><span class="avatar">' + (s.name || s.login).charAt(0).toUpperCase() + '</span>' + (s.name || s.login) + '</span><button class="logout" id="logoutBtn">Выйти</button></div>'
-    : '<div class="user-area">' + streakChip + '<a href="login.html" class="btn small">Войти</a></div>';
+    ? '<div class="user-area">' + starChip + streakChip + '<span class="user-chip"><span class="avatar">' + (s.name || s.login).charAt(0).toUpperCase() + '</span>' + (s.name || s.login) + '</span><button class="logout" id="logoutBtn">Выйти</button></div>'
+    : '<div class="user-area">' + starChip + streakChip + '<a href="login.html" class="btn small">Войти</a></div>';
   return '<header class="header"><div class="container">' +
     '<a href="index.html" class="logo"><span class="icon">SL</span>Serjant <span>Lab</span></a>' +
     '<nav class="nav" id="mainNav">' + nav + '</nav>' +

@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Задания — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=6" />
+<link rel="stylesheet" href="assets/style.css?v=7" />
 </head>
 <body>
-<script src="assets/common.js?v=6"></script>
+<script src="assets/common.js?v=7"></script>
 <script>mountHeader('tasks.html');</script>
 
 <main class="container">
@@ -115,7 +115,7 @@ function intro(){
   panel.innerHTML =
     '<div class="task-top"><span>' + (mode === 'tenses' ? 'Грамматика' : mode === 'words' ? 'Лексика' : mode === 'typing' ? 'Ввод текста' : 'Грамматика + лексика') + ' · уровень ' + level + '</span><span class="score-pill">8 вопросов</span></div>' +
     '<h2 class="section-title" style="font-size:1.3rem">Готовы начать?</h2>' +
-    '<p class="section-sub">' + (mode === 'typing' ? 'Введите ответ сами — без вариантов. По каждому ответу будет объяснение.' : 'По каждому ответу будет краткое объяснение.') + '</p>' +
+    '<p class="section-sub">' + (mode === 'typing' ? 'Введите ответ сами — без вариантов. По каждому ответу будет объяснение.' : 'По каждому ответу будет краткое объяснение.') + ' За каждый верный ответ — <b>+1 ⭐</b>.</p>' +
     '<div class="task-best">' + bestText() + '</div>' +
     '<button class="btn" id="startBtn">Начать задания →</button>';
   document.getElementById('startBtn').onclick = () => {
@@ -133,6 +133,7 @@ function paint(){
     document.getElementById('taskRecs').innerHTML = recommendationsHTML(recs);
     panel.innerHTML = '<div class="result"><div class="big">' + score + ' / ' + questions.length + '</div>' +
       '<p>' + (score === questions.length ? 'Идеально! Все ответы верны.' : score >= questions.length / 2 ? 'Хороший результат! Попробуйте другой уровень.' : 'Пока не очень — попробуйте ещё раз, получится лучше.') + '</p>' +
+      '<p class="task-best">⭐ +' + score + ' звёзд за набор · баланс: ' + getStars() + '</p>' +
       '<p class="task-best">🔥 Серия: ' + st.current + ' ' + (st.current === 1 ? 'день' : 'дней') + ' · рекорд ' + st.best + '</p>' +
       '<button class="btn" id="againBtn">Ещё раз ↻</button> <button class="btn ghost" id="backBtn">К выбору</button></div>';
     document.getElementById('againBtn').onclick = () => { questions = buildSet(); i = 0; score = 0; wrongSources = []; document.getElementById('taskRecs').innerHTML = ''; paint(); };
@@ -162,10 +163,11 @@ function paint(){
       input.disabled = true;
       if (normalize(input.value) === normalize(q.answer)){
         score++;
+        addStars(1);
         input.classList.add('correct');
         panel.querySelector('.score-pill').textContent = '★ ' + score;
         fb.className = 'feedback ok';
-        fb.innerHTML = '✓ Верно!<span class="why">' + esc(q.why) + '</span>';
+        fb.innerHTML = '✓ Верно! <b>+1 ⭐</b><span class="why">' + esc(q.why) + '</span>';
       } else {
         wrongSources.push(q.source || 'word');
         input.classList.add('wrong');
@@ -190,10 +192,11 @@ function paint(){
         const n = Number(btn.dataset.n);
         if (n === q.a){
           score++;
+          addStars(1);
           btn.classList.add('correct');
           panel.querySelector('.score-pill').textContent = '★ ' + score;
           fb.className = 'feedback ok';
-          fb.innerHTML = '✓ Верно!<span class="why">' + esc(q.why) + '</span>';
+          fb.innerHTML = '✓ Верно! <b>+1 ⭐</b><span class="why">' + esc(q.why) + '</span>';
         } else {
           wrongSources.push(q.source || 'word');
           btn.classList.add('wrong');
@@ -223,8 +226,8 @@ document.getElementById('levels').onclick = e => {
 };
 
 Promise.all([
-  apiGet('data/tenses.json?v=6'),
-  apiGet('data/words.json?v=6')
+  apiGet('data/tenses.json?v=7'),
+  apiGet('data/words.json?v=7')
 ]).then(([t, w]) => { tenseData = t.tenses; wordData = w; intro(); })
   .catch(err => { panel.innerHTML = '<div class="empty">Ошибка загрузки: ' + esc(err.message) + '</div>'; });
 </script>
