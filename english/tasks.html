@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Задания — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=13" />
+<link rel="stylesheet" href="assets/style.css?v=14" />
 </head>
 <body>
-<script src="assets/common.js?v=13"></script>
+<script src="assets/common.js?v=14"></script>
 <script>mountHeader('tasks.html');</script>
 
 <main class="container">
@@ -72,8 +72,36 @@ function wordLevel(w){
   const n = w.word.length;
   return n <= 5 ? 1 : n <= 8 ? 2 : 3;
 }
+const TOO_EASY = new Set([
+  'smartphone','computer','laptop','phone','internet','website','app','software','hardware','program',
+  'code','coding','developer','engineer','data','file','folder','password','login','username','email',
+  'message','notification','social media','video','audio','photo','music','game','television','radio',
+  'speaker','headphones','tablet','smart watch','robot','artificial intelligence','device','update',
+  'install','download','upload','click','save','delete','search','share','online','offline','digital',
+  'camera','charger','battery','cable','wifi','monitor','keyboard','mouse','printer','screen',
+  'manager','boss','office','company','business','project','task','meeting','deadline','team','client',
+  'customer','salary','bonus','conference','interview','resume','skill','experience','training',
+  'department','holiday','vacation',
+  'taxi','bus','metro','subway','tram','train','station','airport','plane','car','motorbike',
+  'park','museum','theatre','cinema','library','restaurant','cafe','menu','supermarket','market','bank',
+  'pizza','pasta','coffee','tea','chocolate','salad','soup','sandwich','bread','butter','cheese','milk',
+  'juice','beer','wine','water','sugar','salt','pepper','oil','rice','tomato','potato','banana','lemon',
+  'apple','chicken','beef','fish',
+  'football','basketball','volleyball','tennis','hockey','baseball','golf','boxing','sport','fitness','stadium',
+  'passport','visa','hotel','hostel','tourist','tourism','souvenir','currency','ticket','address',
+  'mother','father','brother','sister','son','daughter','friend','name','surname','age','birthday',
+  'wedding','marriage','family',
+  'monday','tuesday','wednesday','thursday','friday','saturday','sunday',
+  'january','february','march','april','june','july','august','september','october','november','december',
+  'minute','second','hour','calendar','clock',
+  'doctor','dentist','nurse','hospital','pharmacy','medicine','pill',
+  'university','college','institute','professor','student','exam','test','textbook','notebook','pen','pencil','paper'
+]);
+function hardWords(lv){
+  return wordData.filter(w => wordLevel(w) === lv && !TOO_EASY.has(w.word.toLowerCase()));
+}
 function wordQuestions(lv, count){
-  const pool = shuffle(wordData.filter(w => wordLevel(w) === lv));
+  const pool = shuffle(hardWords(lv));
   return pool.slice(0, count).map(w => {
     const others = shuffle(wordData.filter(x => x.ru !== w.ru)).slice(0, 3).map(x => x.ru);
     const opts = shuffle([w.ru].concat(others));
@@ -90,7 +118,7 @@ function tenseQuestions(lv, count){
 }
 function typingQuestions(lv, count){
   const out = [];
-  const words = shuffle(wordData.filter(w => wordLevel(w) === lv));
+  const words = shuffle(hardWords(lv));
   words.slice(0, Math.ceil(count / 2)).forEach(w => {
     if (w.v2 && Math.random() < 0.5){
       out.push({ q:'Введите форму V2 глагола «' + w.word + '»', answer:w.v2,
@@ -237,8 +265,8 @@ document.getElementById('levels').onclick = e => {
 };
 
 Promise.all([
-  apiGet('data/tenses.json?v=13'),
-  apiGet('data/words.json?v=13')
+  apiGet('data/tenses.json?v=14'),
+  apiGet('data/words.json?v=14')
 ]).then(([t, w]) => { tenseData = t.tenses; wordData = w; intro(); })
   .catch(err => { panel.innerHTML = '<div class="empty">Ошибка загрузки: ' + esc(err.message) + '</div>'; });
 </script>
