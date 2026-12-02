@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Правило — Serjant Lab</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css?v=1" />
+</head>
+<body>
+<script src="assets/common.js?v=1"></script>
+<script>mountHeader('rules.html');</script>
+
+<main class="container">
+  <div class="lesson-head">
+    <a href="rules.html" class="back-link">← Все правила</a>
+    <div><span class="badge" id="rBadge">ПРАВИЛО</span><h1 id="rTitle">Правило</h1><p class="lead" id="rRu"></p></div>
+  </div>
+  <div class="stack" id="ruleBody"></div>
+  <div id="ruleRecs"></div>
+</main>
+
+<script>
+mountFooter();
+const key = new URLSearchParams(location.search).get('r') || '';
+const body = document.getElementById('ruleBody');
+
+apiGet('data/rules.json?v=1').then(data => {
+  const n = data.rules.findIndex(x => x.key === key);
+  const r = data.rules[n < 0 ? 0 : n];
+  document.title = r.title + ' — Serjant Lab';
+  document.getElementById('rBadge').textContent = 'Правило ' + String(n < 0 ? 1 : n + 1).padStart(2,'0');
+  document.getElementById('rTitle').textContent = r.title;
+  document.getElementById('rRu').textContent = r.ru;
+  body.innerHTML =
+    '<section class="panel"><h2><span class="n">1</span> Суть правила</h2><p style="color:var(--muted);font-size:.88rem">' + esc(r.when) + '</p>' +
+      '<div class="formula">' + esc(r.formula) + '</div></section>' +
+    '<section class="panel"><h2><span class="n">2</span> Обозначения</h2><table><tr><th>Величина</th><th>Пример</th></tr>' +
+      r.table.map(([k,v]) => '<tr><td>' + esc(k) + '</td><td>' + esc(v) + '</td></tr>').join('') + '</table>' +
+      '<div class="chips" style="margin-top:14px">' + r.signals.map(w => '<span class="chip">' + esc(w) + '</span>').join('') + '</div></section>' +
+    '<section class="panel"><h2><span class="n">3</span> Примеры</h2><ul class="ex-list">' +
+      r.examples.map(([en,ru]) => '<li><b>' + esc(en) + '</b><span>' + esc(ru) + '</span></li>').join('') +
+      '</ul><div class="tip">💡 ' + esc(r.tip) + '</div></section>' +
+    '<div class="actions"><button class="btn" id="doneBtn">Отметить как пройденное ✓</button>' +
+    '<a href="formulas.html" class="btn light">К формулам →</a></div>';
+  const btn = document.getElementById('doneBtn');
+  const p = getProgress();
+  if (p['phys:' + r.key]){ btn.textContent = '✓ Пройдено'; btn.disabled = true; }
+  btn.onclick = () => {
+    touchStreak();
+    const cur = getProgress();
+    cur['phys:' + r.key] = {done:true};
+    saveProgress(cur);
+    btn.textContent = '✓ Пройдено'; btn.disabled = true;
+    document.getElementById('ruleRecs').innerHTML = recommendationsHTML(['rule:' + r.key]);
+  };
+}).catch(err => { body.innerHTML = '<div class="panel"><div class="empty">Ошибка: ' + esc(err.message) + '</div></div>'; });
+</script>
+</body>
+</html>

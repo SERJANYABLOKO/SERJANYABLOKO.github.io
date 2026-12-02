@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Профиль — Serjant Lab</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css?v=1" />
+</head>
+<body>
+<script src="assets/common.js?v=1"></script>
+<script>mountHeader('profile.html');</script>
+
+<main class="container">
+  <div class="page-head"><h1>Общий профиль</h1><p class="lead">Один аккаунт для английского и физики: звёзды, персонаж и серия дней общие для всех курсов.</p></div>
+  <div id="profileRoot"></div>
+</main>
+
+<script>
+mountFooter();
+const root = document.getElementById('profileRoot');
+const session = getSession();
+function avatarSVG(a){
+  return '<svg class="avatar-svg" viewBox="0 0 240 250" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:280px;display:block;margin:0 auto" role="img" aria-label="Персонаж">' +
+    '<rect width="240" height="250" rx="20" fill="' + a.bg + '"/>' +
+    '<circle cx="120" cy="238" r="88" fill="rgba(255,255,255,.12)"/>' +
+    '<path d="M42 250 Q42 168 120 168 Q198 168 198 250 Z" fill="' + a.outfit + '"/>' +
+    '<rect x="108" y="146" width="24" height="32" rx="10" fill="' + a.skin + '"/>' +
+    '<ellipse cx="120" cy="108" rx="64" ry="72" fill="' + a.skin + '"/>' +
+    '<path d="M56 104 Q56 26 120 26 Q184 26 184 104 Q166 68 120 68 Q74 68 56 104 Z" fill="' + a.hair + '"/>' +
+    (a.hat === 'crown' ? '<path d="M62 74 L74 34 L96 58 L120 22 L144 58 L166 34 L178 74 Z" fill="#f5c518"/>' : '') +
+    '<circle cx="97" cy="110" r="6" fill="#20283c"/><circle cx="143" cy="110" r="6" fill="#20283c"/>' +
+    '<path d="M101 142 Q120 158 139 142" stroke="#9b4b4b" stroke-width="5" fill="none" stroke-linecap="round"/></svg>';
+}
+function render(){
+  if (!session){
+    root.innerHTML = '<div class="panel" style="max-width:460px;margin:0 auto;text-align:center"><h2 style="margin-bottom:10px">Войдите в аккаунт</h2>' +
+      '<p style="color:var(--muted);font-size:.88rem;margin-bottom:20px">Профиль общий для английского и физики.</p>' +
+      '<a href="login.html?next=profile" class="btn">Войти или зарегистрироваться →</a></div>';
+    return;
+  }
+  const a = getAvatar(), st = getStreak();
+  root.innerHTML = '<div class="profile-layout"><div class="avatar-stage">' + avatarSVG(a) +
+    '<h3>' + esc(session.name || session.login) + '</h3><p>⭐ ' + getStars() + ' на балансе</p>' +
+    '<div class="mini-row"><b>🔥 ' + st.current + '</b><span>дней подряд · рекорд ' + st.best + '</span></div>' +
+    '<div class="mini-row"><b>2</b><span>курса в аккаунте</span></div>' +
+    '<div class="actions" style="justify-content:center"><a href="../english/profile.html" class="btn small">Настроить персонажа →</a></div>' +
+    '<section class="panel profile-panel" style="margin-top:18px;text-align:left"><h2>Промокод</h2>' +
+    '<div class="hint">Введите код и получите 10 000 ⭐.</div>' +
+    '<input class="input" id="promoInput" placeholder="Промокод" />' +
+    '<button class="btn small block" id="promoBtn" style="margin-top:10px">Применить</button>' +
+    '<div class="not-enough" id="promoMsg"></div></section></div>' +
+    '<div><section class="panel profile-panel"><h2>Ваши курсы</h2><div class="hint">Прогресс сохраняется отдельно по каждому курсу.</div>' +
+    '<div class="word-card" style="margin-bottom:10px"><div><b>Английский · Serjant Lab</b><div class="tr">12 времён, правила, словарь и задания</div></div><a href="../english/index.html" class="btn small">Открыть →</a></div>' +
+    '<div class="word-card"><div><b>Физика · Serjant Lab</b><div class="tr">Правила, формулы, величины и песочница</div></div><a href="index.html" class="btn small">Открыть →</a></div></section>' +
+    '<section class="panel"><h2>Как зарабатывать звёзды</h2><p style="color:var(--muted);font-size:.86rem">Решайте задания: верный ответ даёт 1–5 ⭐ в зависимости от режима и уровня. В песочнице попадание в цель даёт +25 ⭐.</p></section></div></div>';
+  document.getElementById('promoBtn').onclick = () => {
+    const msg = document.getElementById('promoMsg');
+    const code = document.getElementById('promoInput').value.trim().toUpperCase();
+    const p = getProgress();
+    if (code !== 'SERJANT10000'){ msg.textContent='Неверный промокод.';return; }
+    if (p.promoUsed){ msg.textContent='Этот промокод уже использован.';return; }
+    p.promoUsed = true; saveProgress(p); addStars(10000);
+    msg.textContent = 'Готово! +10 000 ⭐ начислено.';
+    document.getElementById('promoInput').value='';
+    const b=root.querySelector('.avatar-stage p'); if(b)b.textContent='⭐ '+getStars()+' на балансе';
+  };
+}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Песочница — Serjant Lab</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css?v=1" />
+<style>
+.sandbox-grid{display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start}
+.canvas-wrap{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+#labCanvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--border)}
+.slider-row{margin-bottom:14px}
+.slider-row label{display:flex;justify-content:space-between;font-size:.82rem;font-weight:700;margin-bottom:5px}
+.slider-row input{width:100%;accent-color:var(--primary)}
+.sandbox-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.sandbox-stats div{background:var(--soft);border-radius:10px;padding:9px 11px;font-size:.78rem;color:var(--muted)}
+.sandbox-stats b{display:block;color:var(--text);font-family:ui-monospace,monospace;font-size:.9rem}
+.lab-msg{min-height:36px;font-size:.83rem;margin-top:12px;color:var(--green);font-weight:700}
+.check-row{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);margin-bottom:14px}
+@media(max-width:900px){.sandbox-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<script src="assets/common.js?v=1"></script>
+<script>mountHeader('sandbox.html');</script>
+
+<main class="container">
+  <div class="page-head"><h1>2D-песочница</h1><p class="lead">Меняйте угол, скорость и гравитацию — и смотрите, что происходит с траекторией. Попадите в цель, чтобы заработать звёзды.</p></div>
+
+  <div class="sandbox-grid">
+    <div class="canvas-wrap"><canvas id="labCanvas" width="720" height="420"></canvas>
+      <div class="lab-msg" id="labMsg"></div>
+    </div>
+    <aside class="panel">
+      <h2>Настройки опыта</h2>
+      <div class="slider-row"><label>Угол (<span id="angleVal">45</span>°)<input id="angle" type="range" min="5" max="85" value="45" /></label></div>
+      <div class="slider-row"><label>Скорость (<span id="speedVal">20</span> м/с)<input id="speed" type="range" min="5" max="40" value="20" /></label></div>
+      <div class="slider-row"><label>Гравитация (<span id="gravVal">9.8</span> м/с²)<input id="grav" type="range" min="1" max="20" step="0.1" value="9.8" /></label></div>
+      <div class="slider-row"><label>Масса (<span id="massVal">2</span> кг)<input id="mass" type="range" min="0.5" max="10" step="0.5" value="2" /></label></div>
+      <label class="check-row"><input type="checkbox" id="air" /> Учитывать сопротивление воздуха</label>
+      <div class="type-actions"><button class="btn small" id="launchBtn">Запустить ▶</button><button class="btn ghost small" id="resetBtn">Сбросить</button></div>
+      <button class="btn light small block" id="targetBtn" style="margin-top:8px">Новая цель 🎯</button>
+      <div class="sandbox-stats">
+        <div>Время<b id="stTime">0.00 с</b></div><div>Дальность<b id="stRange">0.00 м</b></div>
+        <div>Высота<b id="stHeight">0.00 м</b></div><div>Скорость<b id="stVel">0.0 м/с</b></div>
+      </div>
+      <div class="tip" style="font-size:.78rem">Без сопротивления воздуха масса не влияет на полёт — проверьте это опытным путём.</div>
+    </aside>
+  </div>
+</main>
+
+<script>
+mountFooter();
+const canvas = document.getElementById('labCanvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const GROUND = 360, SCALE = 6, START_X = 40;
+let ball = null, trail = [], targetX = 420, raf = null, running = false, hit = false;
+const msg = document.getElementById('labMsg');
+
+function randTarget(){ targetX = 160 + Math.random() * 480; hit = false; }
+randTarget();
+
+function reset(){
+  if (raf) cancelAnimationFrame(raf);
+  running = false; ball = null; trail = [];
+  document.getElementById('stTime').textContent = '0.00 с';
+  document.getElementById('stRange').textContent = '0.00 м';
+  document.getElementById('stHeight').textContent = '0.00 м';
+  document.getElementById('stVel').textContent = '0.0 м/с';
+  draw();
+}
+function launch(){
+  reset();
+  const angle = Number(document.getElementById('angle').value) * Math.PI / 180;
+  const speed = Number(document.getElementById('speed').value);
+  ball = {
+    x:START_X, y:GROUND,
+    vx:speed * Math.cos(angle),
+    vy:-speed * Math.sin(angle),
+    t:0
+  };
+  running = true;
+  msg.textContent = 'Полёт…';
+  let last = performance.now();
+  const step = now => {
+    if (!running) return;
+    const dt = Math.min((now - last) / 1000, 0.04);
+    last = now;
+    const g = Number(document.getElementById('grav').value);
+    const mass = Number(document.getElementById('mass').value);
+    const air = document.getElementById('air').checked;
+    const k = air ? 0.03 : 0;
+    ball.vx += (-k * ball.vx / mass) * dt;
+    ball.vy += (g - k * ball.vy / mass) * dt;
+    ball.x += ball.vx * dt;
+    ball.y += ball.vy * dt;
+    ball.t += dt;
+    trail.push({x:ball.x, y:ball.y});
+    if (trail.length > 400) trail.shift();
+    draw();
+    document.getElementById('stTime').textContent = ball.t.toFixed(2) + ' с';
+    document.getElementById('stRange').textContent = ((ball.x - START_X) / SCALE).toFixed(2) + ' м';
+    document.getElementById('stHeight').textContent = Math.max(0, (GROUND - ball.y) / SCALE).toFixed(2) + ' м';
+    document.getElementById('stVel').textContent = Math.hypot(ball.vx, ball.vy).toFixed(1) + ' м/с';
+    if (ball.y >= GROUND || ball.x > W + 20){
+      running = false;
+      const range = (ball.x - START_X) / SCALE;
+      if (!hit && ball.y >= GROUND && Math.abs(ball.x - targetX) < 16){
+        hit = true;
+        addStars(25);
+        msg.textContent = '🎯 Попадание! +25 ⭐';
+        randTarget();
+      } else {
+        msg.textContent = 'Дальность: ' + range.toFixed(2) + ' м. Попробуйте другой угол.';
+      }
+      return;
+    }
+    raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+}
+function draw(){
+  const theme = document.documentElement.dataset.theme === 'dark';
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = theme ? '#0f1420' : '#eaf4fb';
+  ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle = theme ? 'rgba(255,255,255,.07)' : 'rgba(14,165,233,.12)';
+  ctx.lineWidth = 1;
+  for (let x=0;x<W;x+=60){ ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke(); }
+  for (let y=0;y<GROUND;y+=60){ ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke(); }
+  ctx.strokeStyle = theme ? '#64748b' : '#475569';
+  ctx.lineWidth = 3;
+  ctx.beginPath();ctx.moveTo(0,GROUND);ctx.lineTo(W,GROUND);ctx.stroke();
+  ctx.fillStyle = theme ? '#334155' : '#cbd5e1';
+  ctx.fillRect(0,GROUND,W,H-GROUND);
+  // цель
+  ctx.fillStyle = '#f59e0b';
+  ctx.fillRect(targetX-8, GROUND-38, 16, 38);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(targetX-8, GROUND-38, 16, 8);
+  // траектория
+  ctx.strokeStyle = '#0ea5e9';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  trail.forEach((p,n) => n ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
+  ctx.stroke();
+  // снаряд
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath();
+  ctx.arc(ball ? ball.x : START_X, ball ? ball.y : GROUND, 8, 0, Math.PI*2);
+  ctx.fill();
+}
+['angle','speed','grav','mass'].forEach(id => {
+  document.getElementById(id).oninput = e => {
+    const label = document.getElementById(id + 'Val');
+    label.textContent = id === 'grav' || id === 'mass' ? Number(e.target.value).toFixed(id === 'grav' ? 1 : 1) : e.target.value;
+  };
+});
+document.getElementById('launchBtn').onclick = launch;
+document.getElementById('resetBtn').onclick = () => { reset(); msg.textContent = ''; };
+document.getElementById('targetBtn').onclick = () => { randTarget(); reset(); msg.textContent = 'Новая цель!'; };
+draw();
+</script>
+</body>
+</html>
