@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Песочница — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=2" />
+<link rel="stylesheet" href="assets/style.css?v=3" />
 <style>
 .sandbox-grid{display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start}
 .canvas-wrap{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
-#labCanvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--border)}
+canvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--border)}
 .slider-row{margin-bottom:14px}
 .slider-row label{display:flex;justify-content:space-between;font-size:.82rem;font-weight:700;margin-bottom:5px}
 .slider-row input{width:100%;accent-color:var(--primary)}
@@ -18,150 +18,324 @@
 .sandbox-stats b{display:block;color:var(--text);font-family:ui-monospace,monospace;font-size:.9rem}
 .lab-msg{min-height:36px;font-size:.83rem;margin-top:12px;color:var(--green);font-weight:700}
 .check-row{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);margin-bottom:14px}
+.inventory{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.inv-item{border:1px solid var(--border);background:var(--card);border-radius:10px;padding:9px;text-align:center;cursor:grab;font-size:.76rem}
+.inv-item:hover{border-color:var(--primary)}
+.inv-item .em{font-size:1.5rem;display:block}
+.inv-item .qty{color:var(--primary);font-weight:700}
+.item-info{margin-top:14px;font-size:.8rem;color:var(--muted);min-height:54px;background:var(--soft);padding:11px;border-radius:10px}
 @media(max-width:900px){.sandbox-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<script src="assets/common.js?v=2"></script>
+<script src="assets/common.js?v=3"></script>
 <script>mountHeader('sandbox.html');</script>
 
 <main class="container">
-  <div class="page-head"><h1>2D-песочница</h1><p class="lead">Меняйте угол, скорость и гравитацию — и смотрите, что происходит с траекторией. Попадите в цель, чтобы заработать звёзды.</p></div>
+  <div class="page-head"><h1>2D-песочница</h1><p class="lead">Три режима: запуск шаров, свободные опыты с предметами и изучение нагревания.</p></div>
+  <div class="tabs" id="sandboxTabs">
+    <button class="tab active" data-mode="balls">Запуск шаров</button>
+    <button class="tab" data-mode="free">Полная песочница</button>
+    <button class="tab" data-mode="heat">Нагревание</button>
+  </div>
 
-  <div class="sandbox-grid">
-    <div class="canvas-wrap"><canvas id="labCanvas" width="720" height="420"></canvas>
-      <div class="lab-msg" id="labMsg"></div>
+  <!-- РЕЖИМ 1 -->
+  <div class="mode-panel" id="panel-balls">
+    <div class="sandbox-grid">
+      <div class="canvas-wrap"><canvas id="labCanvas" width="720" height="420"></canvas><div class="lab-msg" id="labMsg"></div></div>
+      <aside class="panel">
+        <h2>Настройки опыта</h2>
+        <div class="slider-row"><label>Угол (<span id="angleVal">45</span>°)<input id="angle" type="range" min="5" max="85" value="45" /></label></div>
+        <div class="slider-row"><label>Скорость (<span id="speedVal">20</span> м/с)<input id="speed" type="range" min="5" max="40" value="20" /></label></div>
+        <div class="slider-row"><label>Гравитация (<span id="gravVal">9.8</span> м/с²)<input id="grav" type="range" min="1" max="20" step="0.1" value="9.8" /></label></div>
+        <div class="slider-row"><label>Масса (<span id="massVal">2</span> кг)<input id="mass" type="range" min="0.5" max="10" step="0.5" value="2" /></label></div>
+        <label class="check-row"><input type="checkbox" id="air" /> Учитывать сопротивление воздуха</label>
+        <div class="type-actions"><button class="btn small" id="launchBtn">Запустить ▶</button><button class="btn ghost small" id="resetBtn">Сбросить</button></div>
+        <button class="btn light small block" id="targetBtn" style="margin-top:8px">Новая цель 🎯</button>
+        <div class="sandbox-stats">
+          <div>Время<b id="stTime">0.00 с</b></div><div>Дальность<b id="stRange">0.00 м</b></div>
+          <div>Высота<b id="stHeight">0.00 м</b></div><div>Скорость<b id="stVel">0.0 м/с</b></div>
+        </div>
+        <div class="tip" style="font-size:.78rem">Без сопротивления воздуха масса не влияет на полёт — проверьте это опытным путём.</div>
+      </aside>
     </div>
-    <aside class="panel">
-      <h2>Настройки опыта</h2>
-      <div class="slider-row"><label>Угол (<span id="angleVal">45</span>°)<input id="angle" type="range" min="5" max="85" value="45" /></label></div>
-      <div class="slider-row"><label>Скорость (<span id="speedVal">20</span> м/с)<input id="speed" type="range" min="5" max="40" value="20" /></label></div>
-      <div class="slider-row"><label>Гравитация (<span id="gravVal">9.8</span> м/с²)<input id="grav" type="range" min="1" max="20" step="0.1" value="9.8" /></label></div>
-      <div class="slider-row"><label>Масса (<span id="massVal">2</span> кг)<input id="mass" type="range" min="0.5" max="10" step="0.5" value="2" /></label></div>
-      <label class="check-row"><input type="checkbox" id="air" /> Учитывать сопротивление воздуха</label>
-      <div class="type-actions"><button class="btn small" id="launchBtn">Запустить ▶</button><button class="btn ghost small" id="resetBtn">Сбросить</button></div>
-      <button class="btn light small block" id="targetBtn" style="margin-top:8px">Новая цель 🎯</button>
-      <div class="sandbox-stats">
-        <div>Время<b id="stTime">0.00 с</b></div><div>Дальность<b id="stRange">0.00 м</b></div>
-        <div>Высота<b id="stHeight">0.00 м</b></div><div>Скорость<b id="stVel">0.0 м/с</b></div>
-      </div>
-      <div class="tip" style="font-size:.78rem">Без сопротивления воздуха масса не влияет на полёт — проверьте это опытным путём.</div>
-    </aside>
+  </div>
+
+  <!-- РЕЖИМ 2 -->
+  <div class="mode-panel" id="panel-free" style="display:none">
+    <div class="sandbox-grid">
+      <div class="canvas-wrap"><canvas id="freeCanvas" width="720" height="420"></canvas><div class="lab-msg" id="freeMsg">Перетащите предмет из инвентаря на поле.</div></div>
+      <aside class="panel">
+        <h2>Инвентарь <span class="badge">∞</span></h2>
+        <div class="hint" style="color:var(--muted);font-size:.8rem;margin-bottom:12px">Предметов бесконечно — перетаскивайте сколько угодно.</div>
+        <div class="inventory" id="inventory"></div>
+        <div class="type-actions" style="margin-top:14px"><button class="btn ghost small" id="clearFree">Очистить поле</button></div>
+        <div class="item-info" id="itemInfo">Наведите на предмет, чтобы узнать, что он делает.</div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- РЕЖИМ 3 -->
+  <div class="mode-panel" id="panel-heat" style="display:none">
+    <div class="sandbox-grid">
+      <div class="canvas-wrap"><canvas id="heatCanvas" width="720" height="420"></canvas><div class="lab-msg" id="heatMsg">Включите нагрев и наблюдайте за температурой.</div></div>
+      <aside class="panel">
+        <h2>Нагревание</h2>
+        <div class="slider-row"><label>Вещество<select class="select" id="substance" style="width:100%"><option value="ice">Лёд</option><option value="water" selected>Вода</option><option value="iron">Металл</option><option value="air">Воздух</option></select></label></div>
+        <div class="slider-row"><label>Мощность (<span id="powerVal">500</span> Вт)<input id="power" type="range" min="0" max="2000" step="50" value="500" /></label></div>
+        <div class="slider-row"><label>Масса (<span id="hmassVal">1</span> кг)<input id="hmass" type="range" min="0.1" max="5" step="0.1" value="1" /></label></div>
+        <div class="type-actions"><button class="btn small" id="heatStart">Нагревать ▶</button><button class="btn ghost small" id="heatStop">Остановить</button></div>
+        <button class="btn light small block" id="heatReset" style="margin-top:8px">Сбросить опыт</button>
+        <div class="sandbox-stats">
+          <div>Температура<b id="hTemp">20.0 °C</b></div><div>Состояние<b id="hState">жидкость</b></div>
+          <div>Энергия<b id="hEnergy">0 кДж</b></div><div>Время<b id="hTime">0 с</b></div>
+        </div>
+        <div class="tip" style="font-size:.78rem">При плавлении и кипении температура не растёт — вся энергия идёт на изменение состояния.</div>
+      </aside>
+    </div>
   </div>
 </main>
 
 <script>
 mountFooter();
+/* ---------- переключение режимов ---------- */
+document.getElementById('sandboxTabs').onclick = e => {
+  const b = e.target.closest('.tab'); if (!b) return;
+  const m = b.dataset.mode;
+  document.querySelectorAll('#sandboxTabs .tab').forEach(t => t.classList.toggle('active', t === b));
+  ['balls','free','heat'].forEach(k => document.getElementById('panel-' + k).style.display = k === m ? 'block' : 'none');
+};
+
+/* ================= РЕЖИМ 1: ШАРЫ ================= */
 const canvas = document.getElementById('labCanvas');
 const ctx = canvas.getContext('2d');
 const W = canvas.width, H = canvas.height;
 const GROUND = 360, SCALE = 6, START_X = 40;
 let ball = null, trail = [], targetX = 420, raf = null, running = false, hit = false;
 const msg = document.getElementById('labMsg');
-
 function randTarget(){ targetX = 160 + Math.random() * 480; hit = false; }
 randTarget();
-
-function reset(){
+function resetBalls(){
   if (raf) cancelAnimationFrame(raf);
   running = false; ball = null; trail = [];
-  document.getElementById('stTime').textContent = '0.00 с';
-  document.getElementById('stRange').textContent = '0.00 м';
-  document.getElementById('stHeight').textContent = '0.00 м';
-  document.getElementById('stVel').textContent = '0.0 м/с';
-  draw();
+  ['stTime','stRange','stHeight','stVel'].forEach((id,n) => document.getElementById(id).textContent = ['0.00 с','0.00 м','0.00 м','0.0 м/с'][n]);
+  drawBalls();
 }
 function launch(){
-  reset();
+  resetBalls();
   const angle = Number(document.getElementById('angle').value) * Math.PI / 180;
   const speed = Number(document.getElementById('speed').value);
-  ball = {
-    x:START_X, y:GROUND,
-    vx:speed * Math.cos(angle),
-    vy:-speed * Math.sin(angle),
-    t:0
-  };
-  running = true;
-  msg.textContent = 'Полёт…';
+  ball = {x:START_X, y:GROUND, vx:speed*Math.cos(angle), vy:-speed*Math.sin(angle), t:0};
+  running = true; msg.textContent = 'Полёт…';
   let last = performance.now();
   const step = now => {
     if (!running) return;
-    const dt = Math.min((now - last) / 1000, 0.04);
-    last = now;
+    const dt = Math.min((now-last)/1000, 0.04); last = now;
     const g = Number(document.getElementById('grav').value);
     const mass = Number(document.getElementById('mass').value);
     const air = document.getElementById('air').checked;
     const k = air ? 0.03 : 0;
-    ball.vx += (-k * ball.vx / mass) * dt;
-    ball.vy += (g - k * ball.vy / mass) * dt;
-    ball.x += ball.vx * dt;
-    ball.y += ball.vy * dt;
-    ball.t += dt;
-    trail.push({x:ball.x, y:ball.y});
-    if (trail.length > 400) trail.shift();
-    draw();
-    document.getElementById('stTime').textContent = ball.t.toFixed(2) + ' с';
-    document.getElementById('stRange').textContent = ((ball.x - START_X) / SCALE).toFixed(2) + ' м';
-    document.getElementById('stHeight').textContent = Math.max(0, (GROUND - ball.y) / SCALE).toFixed(2) + ' м';
-    document.getElementById('stVel').textContent = Math.hypot(ball.vx, ball.vy).toFixed(1) + ' м/с';
-    if (ball.y >= GROUND || ball.x > W + 20){
+    ball.vx += (-k*ball.vx/mass)*dt;
+    ball.vy += (g - k*ball.vy/mass)*dt;
+    ball.x += ball.vx*dt; ball.y += ball.vy*dt; ball.t += dt;
+    trail.push({x:ball.x,y:ball.y}); if (trail.length>400) trail.shift();
+    drawBalls();
+    document.getElementById('stTime').textContent = ball.t.toFixed(2)+' с';
+    document.getElementById('stRange').textContent = ((ball.x-START_X)/SCALE).toFixed(2)+' м';
+    document.getElementById('stHeight').textContent = Math.max(0,(GROUND-ball.y)/SCALE).toFixed(2)+' м';
+    document.getElementById('stVel').textContent = Math.hypot(ball.vx,ball.vy).toFixed(1)+' м/с';
+    if (ball.y >= GROUND || ball.x > W+20){
       running = false;
-      const range = (ball.x - START_X) / SCALE;
-      if (!hit && ball.y >= GROUND && Math.abs(ball.x - targetX) < 16){
-        hit = true;
-        addStars(25);
-        msg.textContent = '🎯 Попадание! +25 ⭐';
-        randTarget();
-      } else {
-        msg.textContent = 'Дальность: ' + range.toFixed(2) + ' м. Попробуйте другой угол.';
-      }
+      const range = (ball.x-START_X)/SCALE;
+      if (!hit && ball.y >= GROUND && Math.abs(ball.x-targetX) < 16){
+        hit = true; addStars(25);
+        msg.textContent = '🎯 Попадание! +25 ⭐'; randTarget();
+      } else msg.textContent = 'Дальность: '+range.toFixed(2)+' м. Попробуйте другой угол.';
       return;
     }
     raf = requestAnimationFrame(step);
   };
   raf = requestAnimationFrame(step);
 }
-function draw(){
-  const theme = document.documentElement.dataset.theme === 'dark';
+function drawBalls(){
+  const dark = document.documentElement.dataset.theme === 'dark';
   ctx.clearRect(0,0,W,H);
-  ctx.fillStyle = theme ? '#0f1420' : '#eaf4fb';
-  ctx.fillRect(0,0,W,H);
-  ctx.strokeStyle = theme ? 'rgba(255,255,255,.07)' : 'rgba(14,165,233,.12)';
-  ctx.lineWidth = 1;
-  for (let x=0;x<W;x+=60){ ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke(); }
-  for (let y=0;y<GROUND;y+=60){ ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke(); }
-  ctx.strokeStyle = theme ? '#64748b' : '#475569';
-  ctx.lineWidth = 3;
+  ctx.fillStyle = dark ? '#0f1420' : '#eaf4fb'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle = dark ? 'rgba(255,255,255,.07)' : 'rgba(14,165,233,.12)'; ctx.lineWidth = 1;
+  for(let x=0;x<W;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<GROUND;y+=60){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.strokeStyle = dark ? '#64748b' : '#475569'; ctx.lineWidth = 3;
   ctx.beginPath();ctx.moveTo(0,GROUND);ctx.lineTo(W,GROUND);ctx.stroke();
-  ctx.fillStyle = theme ? '#334155' : '#cbd5e1';
-  ctx.fillRect(0,GROUND,W,H-GROUND);
-  // цель
-  ctx.fillStyle = '#f59e0b';
-  ctx.fillRect(targetX-8, GROUND-38, 16, 38);
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(targetX-8, GROUND-38, 16, 8);
-  // траектория
-  ctx.strokeStyle = '#0ea5e9';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  trail.forEach((p,n) => n ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
-  ctx.stroke();
-  // снаряд
-  ctx.fillStyle = '#ef4444';
-  ctx.beginPath();
-  ctx.arc(ball ? ball.x : START_X, ball ? ball.y : GROUND, 8, 0, Math.PI*2);
-  ctx.fill();
+  ctx.fillStyle = dark ? '#334155' : '#cbd5e1'; ctx.fillRect(0,GROUND,W,H-GROUND);
+  ctx.fillStyle = '#f59e0b'; ctx.fillRect(targetX-8,GROUND-38,16,38);
+  ctx.fillStyle = '#fff'; ctx.fillRect(targetX-8,GROUND-38,16,8);
+  ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 2; ctx.beginPath();
+  trail.forEach((p,n)=>n?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.stroke();
+  ctx.fillStyle = '#ef4444'; ctx.beginPath();ctx.arc(ball?ball.x:START_X,ball?ball.y:GROUND,8,0,Math.PI*2);ctx.fill();
 }
-['angle','speed','grav','mass'].forEach(id => {
-  document.getElementById(id).oninput = e => {
-    const label = document.getElementById(id + 'Val');
-    label.textContent = id === 'grav' || id === 'mass' ? Number(e.target.value).toFixed(id === 'grav' ? 1 : 1) : e.target.value;
-  };
+['angle','speed','grav','mass'].forEach(id=>{
+  document.getElementById(id).oninput = e => document.getElementById(id+'Val').textContent = e.target.value;
 });
 document.getElementById('launchBtn').onclick = launch;
-document.getElementById('resetBtn').onclick = () => { reset(); msg.textContent = ''; };
-document.getElementById('targetBtn').onclick = () => { randTarget(); reset(); msg.textContent = 'Новая цель!'; };
-draw();
+document.getElementById('resetBtn').onclick = () => { resetBalls(); msg.textContent=''; };
+document.getElementById('targetBtn').onclick = () => { randTarget(); resetBalls(); msg.textContent = 'Новая цель!'; };
+drawBalls();
+
+/* ================= РЕЖИМ 2: СВОБОДНАЯ ПЕСОЧНИЦА ================= */
+const ITEMS = [
+  {id:'brick', em:'🧱', name:'Кирпич', color:'#b45309', desc:'Тяжёлый блок. Хорошо стоит на поверхности и может опереть рычаг.'},
+  {id:'water', em:'💧', name:'Вода', color:'#0ea5e9', desc:'Жидкость. Может потушить огонь и охладить предметы.'},
+  {id:'fire', em:'🔥', name:'Огонь', color:'#ef4444', desc:'Источник тепла. Гаснет, если рядом оказалась вода или огнетушитель.'},
+  {id:'ext', em:'🧯', name:'Огнетушитель', color:'#dc2626', desc:'Погашает огонь в радиусе 70 пикселей — просто поднесите.'},
+  {id:'lever', em:'⚖️', name:'Рычаг', color:'#64748b', desc:'Поднимает груз, если на один конец поставить что-то тяжёлое.'},
+  {id:'load', em:'🏋️', name:'Груз', color:'#475569', desc:'Тяжёлый предмет для опытов с рычагом.'},
+  {id:'spring', em:'🌀', name:'Пружина', color:'#8b5cf6', desc:'Сжимается под грузом и возвращает форму.'},
+  {id:'ice', em:'🧊', name:'Лёд', color:'#7dd3fc', desc:'Тает рядом с огнём или в тёплой воде.'},
+  {id:'ball', em:'⚽', name:'Шар', color:'#22c55e', desc:'Лёгкий шар — катится при толчке.'},
+  {id:'table', em:'🪑', name:'Стол', color:'#a16207', desc:'Опора для предметов.'},
+  {id:'fan', em:'🌀', name:'Вентилятор', color:'#14b8a6', desc:'Сдувает лёгкие предметы в свою сторону.'},
+  {id:'battery', em:'🔋', name:'Батарея', color:'#eab308', desc:'Источник энергии для опыта с нагревом.'}
+];
+const freeCanvas = document.getElementById('freeCanvas');
+const fctx = freeCanvas.getContext('2d');
+let placed = [], dragging = null;
+function drawFree(){
+  const dark = document.documentElement.dataset.theme === 'dark';
+  fctx.clearRect(0,0,freeCanvas.width,freeCanvas.height);
+  fctx.fillStyle = dark ? '#111827' : '#f0f9ff'; fctx.fillRect(0,0,freeCanvas.width,freeCanvas.height);
+  fctx.strokeStyle = dark ? 'rgba(255,255,255,.06)' : 'rgba(14,165,233,.12)'; fctx.lineWidth=1;
+  for(let x=0;x<720;x+=40){fctx.beginPath();fctx.moveTo(x,0);fctx.lineTo(x,420);fctx.stroke();}
+  for(let y=0;y<420;y+=40){fctx.beginPath();fctx.moveTo(0,y);fctx.lineTo(720,y);fctx.stroke();}
+  fctx.fillStyle = dark ? '#334155' : '#cbd5e1'; fctx.fillRect(0,380,720,40);
+  placed.forEach(o=>{
+    const it = ITEMS.find(i=>i.id===o.type);
+    fctx.fillStyle = it.color; fctx.beginPath();
+    fctx.roundRect(o.x-26,o.y-26,52,52,10); fctx.fill();
+    fctx.font = '26px sans-serif'; fctx.textAlign='center'; fctx.textBaseline='middle';
+    fctx.fillText(it.em,o.x,o.y+2);
+  });
+}
+document.getElementById('inventory').innerHTML = ITEMS.map(it=>
+  '<div class="inv-item" draggable="true" data-id="'+it.id+'"><span class="em">'+it.em+'</span>'+it.name+'<div class="qty">∞</div></div>').join('');
+document.querySelectorAll('.inv-item').forEach(el=>{
+  el.ondragstart = e => { e.dataTransfer.setData('text/plain', el.dataset.id); };
+  el.onmouseenter = () => document.getElementById('itemInfo').textContent = ITEMS.find(i=>i.id===el.dataset.id).desc;
+});
+freeCanvas.ondragover = e => e.preventDefault();
+freeCanvas.ondrop = e => {
+  e.preventDefault();
+  const r = freeCanvas.getBoundingClientRect();
+  const type = e.dataTransfer.getData('text/plain');
+  if (!type) return;
+  placed.push({type, x:(e.clientX-r.left)*720/r.width, y:(e.clientY-r.top)*420/r.height});
+  drawFree();
+  document.getElementById('freeMsg').textContent = 'Предмет добавлен. Перетаскивайте его по полю.';
+};
+function pointerPos(e){
+  const r = freeCanvas.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*720/r.width, y:(e.clientY-r.top)*420/r.height};
+}
+freeCanvas.onpointerdown = e => {
+  const p = pointerPos(e);
+  dragging = null;
+  for(let n=placed.length-1;n>=0;n--){
+    const o=placed[n];
+    if(Math.abs(o.x-p.x)<28 && Math.abs(o.y-p.y)<28){ dragging=o; break; }
+  }
+  if(dragging) freeCanvas.setPointerCapture(e.pointerId);
+};
+freeCanvas.onpointermove = e => {
+  if(!dragging) return;
+  const p=pointerPos(e); dragging.x=Math.max(26,Math.min(694,p.x)); dragging.y=Math.max(26,Math.min(380,p.y));
+  drawFree();
+};
+freeCanvas.onpointerup = () => { dragging=null; };
+document.getElementById('clearFree').onclick = () => { placed=[]; drawFree(); document.getElementById('freeMsg').textContent='Поле очищено.'; };
+drawFree();
+
+/* ================= РЕЖИМ 3: НАГРЕВАНИЕ ================= */
+const heatCanvas = document.getElementById('heatCanvas');
+const hctx = heatCanvas.getContext('2d');
+const SUBST = {
+  ice:{name:'Лёд', c:2100, melt:0, boil:null, Lm:334000, Lv:null},
+  water:{name:'Вода', c:4200, melt:0, boil:100, Lm:334000, Lv:2260000},
+  iron:{name:'Металл', c:460, melt:1538, boil:null, Lm:275000, Lv:null},
+  air:{name:'Воздух', c:1005, melt:null, boil:null, Lm:null, Lv:null}
+};
+let hTemp = 20, hEnergy = 0, hTime = 0, hPhase = 'solid', hMelted = false, heating = false, hraf = null;
+function heatReset(){
+  if(hraf) cancelAnimationFrame(hraf);
+  heating=false; hTemp=20; hEnergy=0; hTime=0; hPhase='water';
+  hMelted = document.getElementById('substance').value !== 'ice';
+  updateHeatStats(); drawHeat();
+}
+function updateHeatStats(){
+  document.getElementById('hTemp').textContent = hTemp.toFixed(1)+' °C';
+  document.getElementById('hEnergy').textContent = (hEnergy/1000).toFixed(0)+' кДж';
+  document.getElementById('hTime').textContent = hTime.toFixed(0)+' с';
+  document.getElementById('hState').textContent = hPhase==='solid'?'твёрдое':hPhase==='boiling'?'кипение':hPhase==='melting'?'плавление':'жидкость';
+}
+function drawHeat(){
+  const dark = document.documentElement.dataset.theme === 'dark';
+  hctx.clearRect(0,0,720,420);
+  hctx.fillStyle = dark ? '#0f1420' : '#eaf6fd'; hctx.fillRect(0,0,720,420);
+  const sub = document.getElementById('substance').value;
+  const power = Number(document.getElementById('power').value);
+  // нагреватель
+  hctx.fillStyle = power>0 ? '#ef4444' : '#64748b';
+  hctx.fillRect(180,320,360,26);
+  hctx.fillStyle = power>0 ? 'rgba(239,68,68,'+(0.1+power/2000*0.3)+')' : 'rgba(100,116,139,.08)';
+  hctx.fillRect(170,304,380,24);
+  // сосуд
+  hctx.strokeStyle = dark ? '#94a3b8' : '#475569'; hctx.lineWidth=4;
+  hctx.strokeRect(220,140,280,180);
+  const fill = Math.max(0,Math.min(1,(hTemp+20)/220));
+  hctx.fillStyle = hPhase==='solid' ? '#bae6fd' : hPhase==='boiling' ? '#a5f3fc' : '#38bdf8';
+  hctx.fillRect(224,318-fill*170,272,fill*170);
+  // термометр
+  hctx.fillStyle = dark ? '#1e293b' : '#fff'; hctx.fillRect(560,90,34,250);
+  hctx.strokeStyle = '#94a3b8'; hctx.lineWidth=3; hctx.strokeRect(560,90,34,250);
+  const th = Math.max(0,Math.min(1,(hTemp+20)/220))*230;
+  hctx.fillStyle = '#ef4444'; hctx.fillRect(568,330-th,18,th);
+  hctx.fillStyle = dark ? '#e2e8f0' : '#1e293b'; hctx.font='16px sans-serif'; hctx.textAlign='center';
+  hctx.fillText(hTemp.toFixed(1)+'°C',577,70);
+  hctx.fillText(SUBST[sub].name+' · '+(power)+' Вт',360,400);
+  if(hPhase==='boiling'){
+    hctx.fillStyle='rgba(255,255,255,.7)';
+    for(let n=0;n<8;n++){const x=250+((n*37+hTime*20)%240);const y=315-((hTime*40+n*25)%150);hctx.beginPath();hctx.arc(x,y,4,0,Math.PI*2);hctx.fill();}
+  }
+}
+function heatStep(){
+  if(!heating) return;
+  const sub = document.getElementById('substance').value;
+  const s = SUBST[sub];
+  const power = Number(document.getElementById('power').value);
+  const mass = Number(document.getElementById('hmass').value);
+  const dt = 0.2;
+  hTime += dt;
+  const dE = power*dt;
+  hEnergy += dE;
+  if (sub==='ice' && !hMelted && hTemp>=0){
+    hPhase='melting';
+    if (hEnergy >= mass*s.Lm){ hMelted=true; hPhase='liquid'; }
+  } else if (s.boil!==null && hTemp>=s.boil){
+    hPhase='boiling';
+  } else {
+    hPhase = hMelted ? 'liquid' : 'solid';
+    hTemp += dE/(mass*s.c);
+  }
+  updateHeatStats(); drawHeat();
+  hraf = requestAnimationFrame(heatStep);
+}
+document.getElementById('heatStart').onclick=()=>{
+  if(heating)return; heating=true; document.getElementById('heatMsg').textContent='Идёт нагрев…'; heatStep();
+};
+document.getElementById('heatStop').onclick=()=>{ heating=false; if(hraf)cancelAnimationFrame(hraf); document.getElementById('heatMsg').textContent='Нагрев остановлен.'; };
+document.getElementById('heatReset').onclick=()=>{ heatReset(); document.getElementById('heatMsg').textContent='Опыт сброшен.'; };
+document.getElementById('power').oninput=e=>document.getElementById('powerVal').textContent=e.target.value;
+document.getElementById('hmass').oninput=e=>document.getElementById('hmassVal').textContent=e.target.value;
+document.getElementById('substance').onchange=heatReset;
+heatReset();
 </script>
 </body>
 </html>
