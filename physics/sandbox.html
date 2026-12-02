@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Песочница — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=3" />
+<link rel="stylesheet" href="assets/style.css?v=4" />
 <style>
 .sandbox-grid{display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start}
 .canvas-wrap{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
@@ -28,7 +28,7 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid 
 </style>
 </head>
 <body>
-<script src="assets/common.js?v=3"></script>
+<script src="assets/common.js?v=4"></script>
 <script>mountHeader('sandbox.html');</script>
 
 <main class="container">
@@ -67,7 +67,9 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid 
       <div class="canvas-wrap"><canvas id="freeCanvas" width="720" height="420"></canvas><div class="lab-msg" id="freeMsg">Перетащите предмет из инвентаря на поле.</div></div>
       <aside class="panel">
         <h2>Инвентарь <span class="badge">∞</span></h2>
-        <div class="hint" style="color:var(--muted);font-size:.8rem;margin-bottom:12px">Предметов бесконечно — перетаскивайте сколько угодно.</div>
+        <div class="hint" style="color:var(--muted);font-size:.8rem;margin-bottom:12px">Перетаскивайте предметы — они падают, сталкиваются и реагируют друг на друга.</div>
+        <div class="slider-row"><label>Гравитация (<span id="freeGravVal">9.8</span> м/с²)<input id="freeGrav" type="range" min="-5" max="20" step="0.1" value="9.8" /></label></div>
+        <div class="type-actions" style="margin-bottom:12px"><button class="btn light small" id="zeroG">Невесомость</button><button class="btn ghost small" id="earthG">Земля</button></div>
         <div class="inventory" id="inventory"></div>
         <div class="type-actions" style="margin-top:14px"><button class="btn ghost small" id="clearFree">Очистить поле</button></div>
         <div class="item-info" id="itemInfo">Наведите на предмет, чтобы узнать, что он делает.</div>
@@ -183,53 +185,139 @@ drawBalls();
 
 /* ================= РЕЖИМ 2: СВОБОДНАЯ ПЕСОЧНИЦА ================= */
 const ITEMS = [
-  {id:'brick', em:'🧱', name:'Кирпич', color:'#b45309', desc:'Тяжёлый блок. Хорошо стоит на поверхности и может опереть рычаг.'},
-  {id:'water', em:'💧', name:'Вода', color:'#0ea5e9', desc:'Жидкость. Может потушить огонь и охладить предметы.'},
-  {id:'fire', em:'🔥', name:'Огонь', color:'#ef4444', desc:'Источник тепла. Гаснет, если рядом оказалась вода или огнетушитель.'},
-  {id:'ext', em:'🧯', name:'Огнетушитель', color:'#dc2626', desc:'Погашает огонь в радиусе 70 пикселей — просто поднесите.'},
-  {id:'lever', em:'⚖️', name:'Рычаг', color:'#64748b', desc:'Поднимает груз, если на один конец поставить что-то тяжёлое.'},
-  {id:'load', em:'🏋️', name:'Груз', color:'#475569', desc:'Тяжёлый предмет для опытов с рычагом.'},
-  {id:'spring', em:'🌀', name:'Пружина', color:'#8b5cf6', desc:'Сжимается под грузом и возвращает форму.'},
-  {id:'ice', em:'🧊', name:'Лёд', color:'#7dd3fc', desc:'Тает рядом с огнём или в тёплой воде.'},
-  {id:'ball', em:'⚽', name:'Шар', color:'#22c55e', desc:'Лёгкий шар — катится при толчке.'},
-  {id:'table', em:'🪑', name:'Стол', color:'#a16207', desc:'Опора для предметов.'},
-  {id:'fan', em:'🌀', name:'Вентилятор', color:'#14b8a6', desc:'Сдувает лёгкие предметы в свою сторону.'},
-  {id:'battery', em:'🔋', name:'Батарея', color:'#eab308', desc:'Источник энергии для опыта с нагревом.'}
+  {id:'brick', em:'🧱', name:'Кирпич', color:'#b45309', r:18, mass:3, mat:'stone', desc:'Тяжёлый блок. Падает вниз и может опереть другие предметы.'},
+  {id:'water', em:'💧', name:'Вода', color:'#0ea5e9', r:5, mass:0.2, mat:'liquid', desc:'Жидкость: капли падают и растекаются по полу, гасят огонь.'},
+  {id:'fire', em:'🔥', name:'Огонь', color:'#ef4444', r:16, mass:0.5, mat:'fire', desc:'Источник тепла. Гаснет при контакте с водой или огнетушителем.'},
+  {id:'ext', em:'🧯', name:'Огнетушитель', color:'#dc2626', r:17, mass:2, mat:'metal', desc:'Тушит огонь поблизости и притягивается к magnetам.'},
+  {id:'magnet', em:'🧲', name:'Магнит', color:'#8b5cf6', r:18, mass:2, mat:'metal', magnetic:true, desc:'Притягивает металлические предметы: железо, груз, пружину и огнетушитель.'},
+  {id:'iron', em:'⚙️', name:'Железо', color:'#64748b', r:15, mass:3, mat:'metal', desc:'Металлический предмет, который тянется к магниту.'},
+  {id:'lever', em:'⚖️', name:'Рычаг', color:'#a16207', r:20, mass:1, mat:'wood', desc:'Лёгкая доска: под грузом наклоняется и толкает соседей.'},
+  {id:'load', em:'🏋️', name:'Груз', color:'#475569', r:20, mass:5, mat:'metal', desc:'Очень тяжёлый груз — тянется к магниту и хорошо давит на рычаг.'},
+  {id:'spring', em:'🌀', name:'Пружина', color:'#14b8a6', r:15, mass:1, mat:'metal', desc:'Пружинит при столкновении и тоже реагирует на магнит.'},
+  {id:'ice', em:'🧊', name:'Лёд', color:'#7dd3fc', r:15, mass:1, mat:'ice', desc:'Тает рядом с огнём, превращаясь в воду.'},
+  {id:'ball', em:'⚽', name:'Шар', color:'#22c55e', r:14, mass:0.5, mat:'ball', desc:'Лёгкий шар — подскакивает при падении.'},
+  {id:'fan', em:'🌬️', name:'Вентилятор', color:'#0ea5e9', r:18, mass:1, mat:'plastic', desc:'Сдувает лёгкие предметы и капли воды в свою сторону.'}
 ];
 const freeCanvas = document.getElementById('freeCanvas');
 const fctx = freeCanvas.getContext('2d');
-let placed = [], dragging = null;
+const FREE_GROUND = 384;
+let bodies = [], dragging = null, freeG = 9.8, freeRaf = null, paintingWater = false;
+function spawn(type,x,y){
+  const it = ITEMS.find(i => i.id === type); if (!it) return;
+  const count = type === 'water' ? 12 : 1;
+  for (let n=0;n<count;n++){
+    bodies.push({type,x:x+(Math.random()-.5)*(type==='water'?18:0),y:y+(Math.random()-.5)*(type==='water'?10:0),
+      vx:(Math.random()-.5)*1.6,vy:0,r:it.r,mass:it.mass,mat:it.mat,magnetic:!!it.magnetic,em:it.em,color:it.color});
+  }
+  if (bodies.length > 500) bodies.splice(0, bodies.length - 500);
+}
+function stepFree(){
+  const dt = 0.016;
+  bodies.forEach(b=>{
+    b.vy += freeG * dt * 6;
+    bodies.forEach(f=>{
+      if (f.type === 'fan' && b !== f && b.mass < 2){
+        const dx = b.x - f.x;
+        if (Math.abs(dx) < 170) b.vx += (dx > 0 ? 1 : -1) * (170 - Math.abs(dx)) / 170 * dt * 14;
+      }
+    });
+    bodies.forEach(m=>{
+      if (m.magnetic && b !== m && b.mat === 'metal'){
+        const dx=m.x-b.x, dy=m.y-b.y, d2=dx*dx+dy*dy;
+        if (d2 < 170*170 && d2 > 36){
+          const d = Math.sqrt(d2), force = 12000/(d2+500);
+          b.vx += dx/d*force*dt; b.vy += dy/d*force*dt;
+        }
+      }
+    });
+    b.vx *= 0.995; b.vy *= 0.999;
+    b.x += b.vx; b.y += b.vy;
+    if (b.y + b.r > FREE_GROUND){
+      b.y = FREE_GROUND - b.r;
+      b.vy *= b.type === 'ball' ? -0.55 : -0.12;
+      b.vx *= b.mat === 'liquid' ? 0.99 : 0.88;
+      if (b.mat === 'liquid') b.vx += (Math.random()-.5)*0.4;
+    }
+    if (b.x < b.r){ b.x=b.r; b.vx*=-0.5; }
+    if (b.x > 720-b.r){ b.x=720-b.r; b.vx*=-0.5; }
+    if (b.y < -200 || b.y > 460) b.dead = true;
+  });
+  const liquids = bodies.filter(b => b.mat === 'liquid');
+  for (let a=0;a<liquids.length;a++) for (let c=a+1;c<liquids.length;c++){
+    const A=liquids[a], B=liquids[c], dx=B.x-A.x, dy=B.y-A.y, d2=dx*dx+dy*dy;
+    if (d2 < 110 && d2 > 0.1){
+      const d=Math.sqrt(d2), push=(10-d)/10*0.07;
+      A.vx-=dx/d*push; B.vx+=dx/d*push; A.vy-=dy/d*push*0.25; B.vy+=dy/d*push*0.25;
+    }
+  }
+  const solids = bodies.filter(b => b.mat !== 'liquid');
+  for (let a=0;a<solids.length;a++) for (let c=a+1;c<solids.length;c++){
+    const A=solids[a], B=solids[c], dx=B.x-A.x, dy=B.y-A.y, d2=dx*dx+dy*dy, min=A.r+B.r;
+    if (d2 < min*min && d2 > 0.1){
+      const d=Math.sqrt(d2), nx=dx/d, ny=dy/d, overlap=(min-d)/2;
+      const mA=B.mass/(A.mass+B.mass), mB=A.mass/(A.mass+B.mass);
+      A.x-=nx*overlap*mA; A.y-=ny*overlap*mA; B.x+=nx*overlap*mB; B.y+=ny*overlap*mB;
+      const rel=(B.vx-A.vx)*nx+(B.vy-A.vy)*ny;
+      if (rel<0){ const imp=-rel*0.5; A.vx-=imp*nx*mA; B.vx+=imp*nx*mB; }
+    }
+  }
+  bodies.forEach(b=>{
+    if (b.type === 'fire' && bodies.some(w => (w.mat === 'liquid' || w.type === 'ext') && Math.hypot(w.x-b.x,w.y-b.y) < 42)) b.dead = true;
+    if (b.type === 'ice' && bodies.some(w => w.type === 'fire' && Math.hypot(w.x-b.x,w.y-b.y) < 48)){
+      b.dead = true; spawn('water', b.x, b.y);
+    }
+  });
+  bodies = bodies.filter(b => !b.dead);
+  drawFree();
+  freeRaf = requestAnimationFrame(stepFree);
+}
 function drawFree(){
   const dark = document.documentElement.dataset.theme === 'dark';
-  fctx.clearRect(0,0,freeCanvas.width,freeCanvas.height);
-  fctx.fillStyle = dark ? '#111827' : '#f0f9ff'; fctx.fillRect(0,0,freeCanvas.width,freeCanvas.height);
-  fctx.strokeStyle = dark ? 'rgba(255,255,255,.06)' : 'rgba(14,165,233,.12)'; fctx.lineWidth=1;
+  const bg = fctx.createLinearGradient(0,0,0,420);
+  bg.addColorStop(0, dark ? '#111827' : '#e0f2fe'); bg.addColorStop(1, dark ? '#0b1220' : '#f8fbff');
+  fctx.fillStyle = bg; fctx.fillRect(0,0,720,420);
+  fctx.strokeStyle = dark ? 'rgba(255,255,255,.05)' : 'rgba(14,165,233,.10)'; fctx.lineWidth=1;
   for(let x=0;x<720;x+=40){fctx.beginPath();fctx.moveTo(x,0);fctx.lineTo(x,420);fctx.stroke();}
   for(let y=0;y<420;y+=40){fctx.beginPath();fctx.moveTo(0,y);fctx.lineTo(720,y);fctx.stroke();}
-  fctx.fillStyle = dark ? '#334155' : '#cbd5e1'; fctx.fillRect(0,380,720,40);
-  placed.forEach(o=>{
-    const it = ITEMS.find(i=>i.id===o.type);
-    fctx.fillStyle = it.color; fctx.beginPath();
-    fctx.roundRect(o.x-26,o.y-26,52,52,10); fctx.fill();
-    fctx.font = '26px sans-serif'; fctx.textAlign='center'; fctx.textBaseline='middle';
-    fctx.fillText(it.em,o.x,o.y+2);
+  const ground = fctx.createLinearGradient(0,FREE_GROUND,0,420);
+  ground.addColorStop(0, dark ? '#475569' : '#cbd5e1'); ground.addColorStop(1, dark ? '#1e293b' : '#94a3b8');
+  fctx.fillStyle = ground; fctx.fillRect(0,FREE_GROUND,720,420-FREE_GROUND);
+  fctx.strokeStyle = dark ? '#64748b' : '#64748b'; fctx.lineWidth=3;
+  fctx.beginPath();fctx.moveTo(0,FREE_GROUND);fctx.lineTo(720,FREE_GROUND);fctx.stroke();
+  bodies.filter(b=>b.magnetic).forEach(m=>{
+    fctx.strokeStyle='rgba(139,92,246,.18)'; fctx.lineWidth=2;
+    [55,110,165].forEach(r=>{fctx.beginPath();fctx.arc(m.x,m.y,r,0,Math.PI*2);fctx.stroke();});
+  });
+  bodies.forEach(b=>{
+    if (b.type === 'fire'){
+      const glow=fctx.createRadialGradient(b.x,b.y,2,b.x,b.y,44);
+      glow.addColorStop(0,'rgba(251,146,60,.55)'); glow.addColorStop(1,'rgba(251,146,60,0)');
+      fctx.fillStyle=glow; fctx.beginPath();fctx.arc(b.x,b.y,44,0,Math.PI*2);fctx.fill();
+    }
+    fctx.globalAlpha = b.mat === 'liquid' ? 0.75 : 1;
+    fctx.fillStyle = b.color;
+    fctx.beginPath();fctx.arc(b.x,b.y,b.r,0,Math.PI*2);fctx.fill();
+    fctx.strokeStyle='rgba(255,255,255,.35)';fctx.lineWidth=1.5;fctx.stroke();
+    fctx.globalAlpha = 1;
+    if (b.r >= 12){
+      fctx.font = Math.round(b.r*1.35)+'px sans-serif';fctx.textAlign='center';fctx.textBaseline='middle';
+      fctx.fillText(b.em,b.x,b.y+1);
+    }
   });
 }
 document.getElementById('inventory').innerHTML = ITEMS.map(it=>
   '<div class="inv-item" draggable="true" data-id="'+it.id+'"><span class="em">'+it.em+'</span>'+it.name+'<div class="qty">∞</div></div>').join('');
 document.querySelectorAll('.inv-item').forEach(el=>{
-  el.ondragstart = e => { e.dataTransfer.setData('text/plain', el.dataset.id); };
+  el.ondragstart = e => e.dataTransfer.setData('text/plain', el.dataset.id);
   el.onmouseenter = () => document.getElementById('itemInfo').textContent = ITEMS.find(i=>i.id===el.dataset.id).desc;
 });
 freeCanvas.ondragover = e => e.preventDefault();
 freeCanvas.ondrop = e => {
   e.preventDefault();
-  const r = freeCanvas.getBoundingClientRect();
-  const type = e.dataTransfer.getData('text/plain');
+  const r = freeCanvas.getBoundingClientRect(), type = e.dataTransfer.getData('text/plain');
   if (!type) return;
-  placed.push({type, x:(e.clientX-r.left)*720/r.width, y:(e.clientY-r.top)*420/r.height});
-  drawFree();
-  document.getElementById('freeMsg').textContent = 'Предмет добавлен. Перетаскивайте его по полю.';
+  spawn(type,(e.clientX-r.left)*720/r.width,(e.clientY-r.top)*420/r.height);
+  document.getElementById('freeMsg').textContent = type === 'water' ? 'Вода растекается по полу.' : 'Предмет падает и взаимодействует с другими.';
 };
 function pointerPos(e){
   const r = freeCanvas.getBoundingClientRect();
@@ -238,20 +326,24 @@ function pointerPos(e){
 freeCanvas.onpointerdown = e => {
   const p = pointerPos(e);
   dragging = null;
-  for(let n=placed.length-1;n>=0;n--){
-    const o=placed[n];
-    if(Math.abs(o.x-p.x)<28 && Math.abs(o.y-p.y)<28){ dragging=o; break; }
+  for(let n=bodies.length-1;n>=0;n--){
+    const o=bodies[n];
+    if(Math.hypot(o.x-p.x,o.y-p.y) < o.r+8){ dragging=o; break; }
   }
-  if(dragging) freeCanvas.setPointerCapture(e.pointerId);
+  if (dragging){ dragging.vx=0; dragging.vy=0; freeCanvas.setPointerCapture(e.pointerId); }
+  else if (e.shiftKey){ paintingWater=true; spawn('water',p.x,p.y); }
 };
 freeCanvas.onpointermove = e => {
-  if(!dragging) return;
-  const p=pointerPos(e); dragging.x=Math.max(26,Math.min(694,p.x)); dragging.y=Math.max(26,Math.min(380,p.y));
-  drawFree();
+  const p=pointerPos(e);
+  if (dragging){ dragging.x=Math.max(dragging.r,Math.min(720-dragging.r,p.x)); dragging.y=Math.max(dragging.r,Math.min(FREE_GROUND-dragging.r,p.y)); }
+  else if (paintingWater) spawn('water',p.x,p.y);
 };
-freeCanvas.onpointerup = () => { dragging=null; };
-document.getElementById('clearFree').onclick = () => { placed=[]; drawFree(); document.getElementById('freeMsg').textContent='Поле очищено.'; };
-drawFree();
+freeCanvas.onpointerup = () => { dragging=null; paintingWater=false; };
+document.getElementById('clearFree').onclick = () => { bodies=[]; drawFree(); document.getElementById('freeMsg').textContent='Поле очищено.'; };
+document.getElementById('freeGrav').oninput = e => { freeG=Number(e.target.value); document.getElementById('freeGravVal').textContent=freeG.toFixed(1); };
+document.getElementById('zeroG').onclick = () => { freeG=0; document.getElementById('freeGrav').value=0; document.getElementById('freeGravVal').textContent='0.0'; };
+document.getElementById('earthG').onclick = () => { freeG=9.8; document.getElementById('freeGrav').value=9.8; document.getElementById('freeGravVal').textContent='9.8'; };
+stepFree();
 
 /* ================= РЕЖИМ 3: НАГРЕВАНИЕ ================= */
 const heatCanvas = document.getElementById('heatCanvas');
@@ -263,9 +355,10 @@ const SUBST = {
   air:{name:'Воздух', c:1005, melt:null, boil:null, Lm:null, Lv:null}
 };
 let hTemp = 20, hEnergy = 0, hTime = 0, hPhase = 'solid', hMelted = false, heating = false, hraf = null;
+let steam = [];
 function heatReset(){
   if(hraf) cancelAnimationFrame(hraf);
-  heating=false; hTemp=20; hEnergy=0; hTime=0; hPhase='water';
+  heating=false; hTemp=20; hEnergy=0; hTime=0; hPhase='water'; steam=[];
   hMelted = document.getElementById('substance').value !== 'ice';
   updateHeatStats(); drawHeat();
 }
@@ -304,6 +397,12 @@ function drawHeat(){
     hctx.fillStyle='rgba(255,255,255,.7)';
     for(let n=0;n<8;n++){const x=250+((n*37+hTime*20)%240);const y=315-((hTime*40+n*25)%150);hctx.beginPath();hctx.arc(x,y,4,0,Math.PI*2);hctx.fill();}
   }
+  steam.forEach(p=>{
+    const g=hctx.createRadialGradient(p.x,p.y,1,p.x,p.y,p.size);
+    g.addColorStop(0,'rgba(255,255,255,'+(p.life*0.5).toFixed(3)+')');
+    g.addColorStop(1,'rgba(255,255,255,0)');
+    hctx.fillStyle=g; hctx.beginPath(); hctx.arc(p.x,p.y,p.size,0,Math.PI*2); hctx.fill();
+  });
 }
 function heatStep(){
   if(!heating) return;
@@ -324,6 +423,16 @@ function heatStep(){
     hPhase = hMelted ? 'liquid' : 'solid';
     hTemp += dE/(mass*s.c);
   }
+  if (hTemp > 80 || hPhase === 'boiling'){
+    const count = hPhase === 'boiling' ? 3 : 1;
+    for (let n=0;n<count;n++) steam.push({
+      x:300+Math.random()*120, y:136,
+      vx:(Math.random()-.5)*0.7, vy:-0.5-Math.random()*0.6,
+      size:6+Math.random()*9, life:1
+    });
+  }
+  steam.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.size+=0.12; p.life-=0.012; });
+  steam = steam.filter(p => p.life > 0);
   updateHeatStats(); drawHeat();
   hraf = requestAnimationFrame(heatStep);
 }
