@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Правило — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=1" />
+<link rel="stylesheet" href="assets/style.css?v=2" />
 </head>
 <body>
-<script src="assets/common.js?v=1"></script>
+<script src="assets/common.js?v=2"></script>
 <script>mountHeader('rules.html');</script>
 
 <main class="container">
@@ -25,7 +25,7 @@ mountFooter();
 const key = new URLSearchParams(location.search).get('r') || '';
 const body = document.getElementById('ruleBody');
 
-apiGet('data/rules.json?v=1').then(data => {
+apiGet('data/rules.json?v=2').then(data => {
   const n = data.rules.findIndex(x => x.key === key);
   const r = data.rules[n < 0 ? 0 : n];
   document.title = r.title + ' — Serjant Lab';

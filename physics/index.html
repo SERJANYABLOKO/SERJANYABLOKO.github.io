@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Serjant Lab — Курс физики</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=1" />
+<link rel="stylesheet" href="assets/style.css?v=2" />
 </head>
 <body>
-<script src="assets/common.js?v=1"></script>
+<script src="assets/common.js?v=2"></script>
 <script>mountHeader('index.html');</script>
 
 <main class="container">
@@ -16,7 +16,7 @@
     <div>
       <span class="pill"><i></i> Новый курс · физика с нуля</span>
       <h1>Физика <em>без формул наизусть</em></h1>
-      <p class="lead">Понятные правила, таблица величин, каталог формул и 2D-песочница для опытов. Всё в одном аккаунте Serjant Lab — звёзды и профиль общие с курсом английского.</p>
+      <p class="lead">Понятные правила, таблица величин, каталог формул и 2D-песочница для опытов. Ваш профиль и звёзды сохраняются автоматически.</p>
       <div class="actions">
         <a href="rules.html" class="btn">Начать с правил →</a>
         <a href="sandbox.html" class="btn light">Песочница</a>
@@ -29,7 +29,7 @@
       <div class="mini-row"><b>51</b><span>физическая величина</span></div>
       <div class="mini-row"><b>30</b><span>формул с примерами</span></div>
       <div class="mini-row"><b>2D</b><span>песочница для опытов</span></div>
-      <div class="hero-note">✓ Один аккаунт на английский и физику</div>
+      <div class="hero-note">✓ Профиль и звёзды сохраняются автоматически</div>
     </div>
   </section>
 
@@ -48,7 +48,7 @@
 
   <section class="section" id="progressSection">
     <h2 class="section-title">Ваш прогресс</h2>
-    <p class="section-sub" id="progressSub">Звёзды и профиль общие с курсом английского.</p>
+    <p class="section-sub" id="progressSub">Ваши звёзды, персонаж и серия дней сохраняются в профиле.</p>
     <div class="card" id="progressCard"></div>
   </section>
 
@@ -66,7 +66,7 @@ const done = Object.keys(p).filter(k => k.indexOf('phys:') === 0 && p[k].done).l
 const sub = document.getElementById('progressSub');
 const card = document.getElementById('progressCard');
 if (getSession()){
-  sub.textContent = 'Вы вошли как ' + (getSession().name || getSession().login) + '. Прогресс и звёзды общие для всех курсов Serjant Lab.';
+  sub.textContent = 'Вы вошли как ' + (getSession().name || getSession().login) + '. Прогресс и звёзды сохраняются в вашем профиле.';
   card.innerHTML = '<div class="mini-row"><b>⭐ ' + getStars() + '</b><span>звёзд на балансе</span></div>' +
     '<div class="mini-row"><b>🔥 ' + st.current + '</b><span>дней подряд · рекорд ' + st.best + '</span></div>' +
     '<div class="mini-row"><b>' + done + ' / 10</b><span>правил пройдено</span></div>' +

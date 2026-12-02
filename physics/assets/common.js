@@ -194,7 +194,7 @@ function mountHeader(active){
 }
 function footerHTML(){
   return '<footer class="footer container"><div>Serjant Lab — физика на понятном языке</div>' +
-    '<div><a href="../index.html#portfolio">← В портфолио</a> · SERJANT DEV</div></footer>';
+    '<div>SERJANT DEV · Курс физики</div></footer>';
 }
 function mountFooter(){ document.body.insertAdjacentHTML('beforeend', footerHTML()); }
 
