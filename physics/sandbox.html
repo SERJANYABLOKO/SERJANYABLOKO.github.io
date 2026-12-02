@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Песочница — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=4" />
+<link rel="stylesheet" href="assets/style.css?v=5" />
 <style>
 .sandbox-grid{display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start}
 .canvas-wrap{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
@@ -28,7 +28,7 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid 
 </style>
 </head>
 <body>
-<script src="assets/common.js?v=4"></script>
+<script src="assets/common.js?v=5"></script>
 <script>mountHeader('sandbox.html');</script>
 
 <main class="container">
@@ -201,20 +201,21 @@ const ITEMS = [
 const freeCanvas = document.getElementById('freeCanvas');
 const fctx = freeCanvas.getContext('2d');
 const FREE_GROUND = 384;
-let bodies = [], dragging = null, freeG = 9.8, freeRaf = null, paintingWater = false;
+let bodies = [], dragging = null, dragLast = null, freeG = 9.8, freeRaf = null, paintingWater = false;
 function spawn(type,x,y){
   const it = ITEMS.find(i => i.id === type); if (!it) return;
-  const count = type === 'water' ? 12 : 1;
-  for (let n=0;n<count;n++){
-    bodies.push({type,x:x+(Math.random()-.5)*(type==='water'?18:0),y:y+(Math.random()-.5)*(type==='water'?10:0),
-      vx:(Math.random()-.5)*1.6,vy:0,r:it.r,mass:it.mass,mat:it.mat,magnetic:!!it.magnetic,em:it.em,color:it.color});
+  if (type === 'water'){
+    bodies.push({type,x,y,vx:0,vy:0,r:10,rx:10,ry:10,puddle:false,mass:it.mass,mat:'liquid',em:it.em,color:it.color});
+  } else {
+    bodies.push({type,x,y,vx:0,vy:0,r:it.r,mass:it.mass,mat:it.mat,magnetic:!!it.magnetic,em:it.em,color:it.color});
   }
   if (bodies.length > 500) bodies.splice(0, bodies.length - 500);
 }
 function stepFree(){
   const dt = 0.016;
   bodies.forEach(b=>{
-    b.vy += freeG * dt * 6;
+    if (b === dragging) return;
+    b.vy += (b.puddle ? 0 : freeG * dt * 6);
     bodies.forEach(f=>{
       if (f.type === 'fan' && b !== f && b.mass < 2){
         const dx = b.x - f.x;
@@ -232,24 +233,22 @@ function stepFree(){
     });
     b.vx *= 0.995; b.vy *= 0.999;
     b.x += b.vx; b.y += b.vy;
-    if (b.y + b.r > FREE_GROUND){
-      b.y = FREE_GROUND - b.r;
-      b.vy *= b.type === 'ball' ? -0.55 : -0.12;
-      b.vx *= b.mat === 'liquid' ? 0.99 : 0.88;
-      if (b.mat === 'liquid') b.vx += (Math.random()-.5)*0.4;
+    const halfH = b.puddle ? b.ry : b.r;
+    if (b.y + halfH > FREE_GROUND){
+      b.y = FREE_GROUND - halfH;
+      if (b.mat === 'liquid'){
+        b.puddle = true; b.ry = 5;
+        b.rx = Math.min(34, (b.rx || 10) + 0.12);
+        b.vx *= 0.88; b.vy = 0;
+      } else {
+        b.vy *= b.type === 'ball' ? -0.55 : -0.12;
+        b.vx *= 0.88;
+      }
     }
     if (b.x < b.r){ b.x=b.r; b.vx*=-0.5; }
     if (b.x > 720-b.r){ b.x=720-b.r; b.vx*=-0.5; }
     if (b.y < -200 || b.y > 460) b.dead = true;
   });
-  const liquids = bodies.filter(b => b.mat === 'liquid');
-  for (let a=0;a<liquids.length;a++) for (let c=a+1;c<liquids.length;c++){
-    const A=liquids[a], B=liquids[c], dx=B.x-A.x, dy=B.y-A.y, d2=dx*dx+dy*dy;
-    if (d2 < 110 && d2 > 0.1){
-      const d=Math.sqrt(d2), push=(10-d)/10*0.07;
-      A.vx-=dx/d*push; B.vx+=dx/d*push; A.vy-=dy/d*push*0.25; B.vy+=dy/d*push*0.25;
-    }
-  }
   const solids = bodies.filter(b => b.mat !== 'liquid');
   for (let a=0;a<solids.length;a++) for (let c=a+1;c<solids.length;c++){
     const A=solids[a], B=solids[c], dx=B.x-A.x, dy=B.y-A.y, d2=dx*dx+dy*dy, min=A.r+B.r;
@@ -294,12 +293,19 @@ function drawFree(){
       glow.addColorStop(0,'rgba(251,146,60,.55)'); glow.addColorStop(1,'rgba(251,146,60,0)');
       fctx.fillStyle=glow; fctx.beginPath();fctx.arc(b.x,b.y,44,0,Math.PI*2);fctx.fill();
     }
-    fctx.globalAlpha = b.mat === 'liquid' ? 0.75 : 1;
+    fctx.globalAlpha = b.mat === 'liquid' ? 0.8 : 1;
     fctx.fillStyle = b.color;
-    fctx.beginPath();fctx.arc(b.x,b.y,b.r,0,Math.PI*2);fctx.fill();
+    fctx.beginPath();
+    if (b.mat === 'liquid') fctx.ellipse(b.x,b.y,b.rx||b.r,b.ry||b.r,0,0,Math.PI*2);
+    else fctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+    fctx.fill();
     fctx.strokeStyle='rgba(255,255,255,.35)';fctx.lineWidth=1.5;fctx.stroke();
+    if (b.mat === 'liquid'){
+      fctx.fillStyle='rgba(255,255,255,.45)';
+      fctx.beginPath();fctx.ellipse(b.x-(b.rx||b.r)*0.25,b.y-(b.ry||b.r)*0.3,(b.rx||b.r)*0.3,(b.ry||b.r)*0.25,0,0,Math.PI*2);fctx.fill();
+    }
     fctx.globalAlpha = 1;
-    if (b.r >= 12){
+    if (b.r >= 12 && b.mat !== 'liquid'){
       fctx.font = Math.round(b.r*1.35)+'px sans-serif';fctx.textAlign='center';fctx.textBaseline='middle';
       fctx.fillText(b.em,b.x,b.y+1);
     }
@@ -325,20 +331,33 @@ function pointerPos(e){
 }
 freeCanvas.onpointerdown = e => {
   const p = pointerPos(e);
-  dragging = null;
+  dragging = null; dragLast = null;
   for(let n=bodies.length-1;n>=0;n--){
     const o=bodies[n];
-    if(Math.hypot(o.x-p.x,o.y-p.y) < o.r+8){ dragging=o; break; }
+    const hitX = o.puddle ? o.rx : o.r, hitY = o.puddle ? o.ry : o.r;
+    if(Math.abs(o.x-p.x) < hitX+8 && Math.abs(o.y-p.y) < hitY+8){ dragging=o; break; }
   }
-  if (dragging){ dragging.vx=0; dragging.vy=0; freeCanvas.setPointerCapture(e.pointerId); }
-  else if (e.shiftKey){ paintingWater=true; spawn('water',p.x,p.y); }
+  if (dragging){
+    dragging.vx=0; dragging.vy=0;
+    if (dragging.mat === 'liquid'){ dragging.puddle=false; dragging.rx=dragging.r; dragging.ry=dragging.r; }
+    dragLast = {x:p.x,y:p.y};
+    freeCanvas.setPointerCapture(e.pointerId);
+  } else if (e.shiftKey){ paintingWater=true; spawn('water',p.x,p.y); }
 };
 freeCanvas.onpointermove = e => {
   const p=pointerPos(e);
-  if (dragging){ dragging.x=Math.max(dragging.r,Math.min(720-dragging.r,p.x)); dragging.y=Math.max(dragging.r,Math.min(FREE_GROUND-dragging.r,p.y)); }
-  else if (paintingWater) spawn('water',p.x,p.y);
+  if (dragging){
+    const dx=p.x-dragLast.x, dy=p.y-dragLast.y;
+    dragging.x=Math.max(dragging.r,Math.min(720-dragging.r,p.x));
+    dragging.y=Math.max(dragging.r,Math.min(FREE_GROUND-dragging.r,p.y));
+    dragging._throw={vx:Math.max(-8,Math.min(8,dx*0.6)),vy:Math.max(-8,Math.min(8,dy*0.6))};
+    dragLast={x:p.x,y:p.y};
+  } else if (paintingWater) spawn('water',p.x,p.y);
 };
-freeCanvas.onpointerup = () => { dragging=null; paintingWater=false; };
+freeCanvas.onpointerup = () => {
+  if (dragging && dragging._throw){ dragging.vx=dragging._throw.vx; dragging.vy=dragging._throw.vy; delete dragging._throw; }
+  dragging=null; dragLast=null; paintingWater=false;
+};
 document.getElementById('clearFree').onclick = () => { bodies=[]; drawFree(); document.getElementById('freeMsg').textContent='Поле очищено.'; };
 document.getElementById('freeGrav').oninput = e => { freeG=Number(e.target.value); document.getElementById('freeGravVal').textContent=freeG.toFixed(1); };
 document.getElementById('zeroG').onclick = () => { freeG=0; document.getElementById('freeGrav').value=0; document.getElementById('freeGravVal').textContent='0.0'; };
