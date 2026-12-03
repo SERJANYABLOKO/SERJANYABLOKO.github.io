@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Песочница — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=13" />
+<link rel="stylesheet" href="assets/style.css?v=14" />
 <style>
 .sandbox-grid{display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start}
 .canvas-wrap{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
@@ -55,7 +55,7 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid 
 </style>
 </head>
 <body>
-<script src="assets/common.js?v=13"></script>
+<script src="assets/common.js?v=14"></script>
 <script>mountHeader('sandbox.html');</script>
 
 <main class="container">
@@ -263,7 +263,7 @@ const freeCanvas = document.getElementById('freeCanvas');
 const fctx = freeCanvas.getContext('2d');
 const FREE_GROUND = 560;
 let bodies = [], dragging = null, dragLast = null, freeG = 9.8, freeRaf = null, paintingWater = false;
-let wind = 0, paused = false, blast = 0, frameCount = 0;
+let wind = 0, paused = false, blast = 0, frameCount = 0, rainOn = false, groundMarks = [];
 let missionIndex = 0, missionActive = false, missionDone = false, sessionScore = 0;
 let missionHits = 0, missionHold = 0;
 let target = null, confetti = [], fireTotal = 0;
@@ -294,7 +294,7 @@ function updateHud(){
 }
 function startMission(n){
   missionIndex=n; missionActive=true; missionDone=false;
-  target=null; confetti=[]; fireTotal=0; missionHits=0; missionHold=0;
+  target=null; confetti=[]; groundMarks=[]; fireTotal=0; missionHits=0; missionHold=0;
   MISSIONS[n].setup();
   document.getElementById('winOverlay').classList.remove('show');
   document.getElementById('missionProgress').style.width='0%';
@@ -319,7 +319,9 @@ function spawn(type,x,y){
   if (type === 'water'){
     bodies.push({type,x,y,vx:0,vy:0,r:10,rx:10,ry:10,puddle:false,mass:it.mass,mat:'liquid',em:it.em,color:it.color});
   } else {
-    bodies.push({type,x,y,vx:0,vy:0,r:it.r,mass:it.mass,mat:it.mat,magnetic:!!it.magnetic,em:it.em,color:it.color});
+    const b={type,x,y,vx:0,vy:0,r:it.r,mass:it.mass,mat:it.mat,magnetic:!!it.magnetic,em:it.em,color:it.color};
+    if (type === 'rocket') b.fuel = 100;
+    bodies.push(b);
   }
   if (bodies.length > 500) bodies.splice(0, bodies.length - 500);
 }
@@ -354,6 +356,7 @@ function stepFree(){
     if (b.y + halfH > FREE_GROUND){
       b.y = FREE_GROUND - halfH;
       if (b.mat === 'liquid' || b.mat === 'sand'){
+        if (!b.puddle) groundMarks.push({x:b.x, type:b.mat === 'sand' ? 'sand' : 'wet', size:22, life:1});
         b.puddle = true; b.ry = b.mat === 'sand' ? 7 : 5;
         b.rx = Math.min(b.mat === 'sand' ? 30 : 34, (b.rx || 10) + 0.12);
         b.vx *= 0.88; b.vy = 0;
@@ -367,9 +370,16 @@ function stepFree(){
     if (b.y < -200 || b.y > 660) b.dead = true;
   });
   frameCount++;
+  if (rainOn && frameCount % 60 === 0) spawn('water',40+Math.random()*640,10);
+  groundMarks.forEach(m=>{ m.life-=0.0006; });
+  groundMarks = groundMarks.filter(m=>m.life>0).slice(-80);
   bodies.forEach(b=>{
     if (b.type === 'tap' && frameCount % 18 === 0) spawn('water',b.x,b.y+20);
-    if (b.type === 'rocket' && b !== dragging && !b.heldByMagnet) b.vy -= 0.2;
+    if (b.type === 'rocket' && b.fuel > 0 && b !== dragging && !b.heldByMagnet){
+      b.vy = Math.max(-4, b.vy - 0.40); b.fuel--;
+      if (!b._scorched){ groundMarks.push({x:b.x,type:'burn',size:24,life:1}); b._scorched=true; }
+    }
+    if (b.type === 'fire' && !b._scorched){ groundMarks.push({x:b.x,type:'burn',size:30,life:1}); b._scorched=true; }
     if (b.type === 'sponge') bodies.forEach(w=>{
       if (w.mat === 'liquid' && Math.hypot(w.x-b.x,w.y-b.y) < b.r+14) w.dead=true;
     });
@@ -432,9 +442,22 @@ function drawFree(){
   for(let x=0;x<720;x+=40){fctx.beginPath();fctx.moveTo(x,0);fctx.lineTo(x,420);fctx.stroke();}
   for(let y=0;y<620;y+=40){fctx.beginPath();fctx.moveTo(0,y);fctx.lineTo(720,y);fctx.stroke();}
   const ground = fctx.createLinearGradient(0,FREE_GROUND,0,620);
-  ground.addColorStop(0, dark ? '#475569' : '#cbd5e1'); ground.addColorStop(1, dark ? '#1e293b' : '#94a3b8');
+  ground.addColorStop(0, dark ? '#166534' : '#4ade80'); ground.addColorStop(1, dark ? '#052e16' : '#166534');
   fctx.fillStyle = ground; fctx.fillRect(0,FREE_GROUND,720,620-FREE_GROUND);
-  fctx.strokeStyle = dark ? '#64748b' : '#64748b'; fctx.lineWidth=3;
+  // трава
+  fctx.strokeStyle = dark ? 'rgba(134,239,172,.35)' : 'rgba(20,83,45,.45)'; fctx.lineWidth=2;
+  for(let gx=8;gx<720;gx+=14){
+    const gy=FREE_GROUND+4+((gx*7)%10);
+    fctx.beginPath();fctx.moveTo(gx,gy);fctx.lineTo(gx-3,gy-7);fctx.moveTo(gx,gy);fctx.lineTo(gx+3,gy-8);fctx.stroke();
+  }
+  // следы на земле
+  groundMarks.forEach(m=>{
+    if (m.type === 'burn') fctx.fillStyle='rgba(30,15,8,'+(m.life*0.55).toFixed(3)+')';
+    else if (m.type === 'wet') fctx.fillStyle='rgba(13,60,40,'+(m.life*0.45).toFixed(3)+')';
+    else fctx.fillStyle='rgba(214,179,122,'+(m.life*0.7).toFixed(3)+')';
+    fctx.beginPath();fctx.ellipse(m.x,FREE_GROUND+10,m.size,m.size*0.22,0,0,Math.PI*2);fctx.fill();
+  });
+  fctx.strokeStyle = dark ? '#14532d' : '#15803d'; fctx.lineWidth=3;
   fctx.beginPath();fctx.moveTo(0,FREE_GROUND);fctx.lineTo(720,FREE_GROUND);fctx.stroke();
   if (target){
     fctx.fillStyle='#b45309';
@@ -712,7 +735,7 @@ document.getElementById('dropAttached').onclick = () => {
   });
   document.getElementById('freeMsg').textContent='Предметы отпущены — теперь они падают.';
 };
-document.getElementById('clearFree').onclick = () => { bodies=[]; drawFree(); document.getElementById('freeMsg').textContent='Поле очищено.'; };
+document.getElementById('clearFree').onclick = () => { bodies=[]; groundMarks=[]; drawFree(); document.getElementById('freeMsg').textContent='Поле очищено.'; };
 document.getElementById('freeGrav').oninput = e => { freeG=Number(e.target.value); document.getElementById('freeGravVal').textContent=freeG.toFixed(1); };
 document.getElementById('zeroG').onclick = () => { freeG=0; document.getElementById('freeGrav').value=0; document.getElementById('freeGravVal').textContent='0.0'; };
 document.getElementById('earthG').onclick = () => { freeG=9.8; document.getElementById('freeGrav').value=9.8; document.getElementById('freeGravVal').textContent='9.8'; };
@@ -729,9 +752,10 @@ document.getElementById('boomBtn').onclick = () => {
   });
   document.getElementById('freeMsg').textContent='💥 Взрыв! Предметы разлетелись.';
 };
-document.getElementById('rainBtn').onclick = () => {
-  for(let n=0;n<18;n++) spawn('water',30+Math.random()*660,20+Math.random()*120);
-  document.getElementById('freeMsg').textContent='🌧️ Дождь пошёл!';
+document.getElementById('rainBtn').onclick = e => {
+  rainOn=!rainOn;
+  e.target.textContent = rainOn ? 'Дождь стоп' : 'Дождь 🌧️';
+  document.getElementById('freeMsg').textContent = rainOn ? '🌧️ Дождь идёт — одна капля в секунду.' : 'Дождь остановлен.';
 };
 document.getElementById('pauseBtn').onclick = e => {
   paused=!paused;
@@ -740,7 +764,7 @@ document.getElementById('pauseBtn').onclick = e => {
 };
 document.getElementById('missionStart').onclick = () => startMission(missionIndex);
 document.getElementById('missionFree').onclick = () => {
-  missionActive=false; missionDone=false; target=null; confetti=[]; bodies=[];
+  missionActive=false; missionDone=false; target=null; confetti=[]; bodies=[]; groundMarks=[];
   document.getElementById('winOverlay').classList.remove('show');
   document.getElementById('missionProgress').style.width='0%';
   document.getElementById('freeMsg').textContent='Свободная игра — делайте что хотите!';
