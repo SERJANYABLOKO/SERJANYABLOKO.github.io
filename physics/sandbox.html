@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Песочница — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=8" />
+<link rel="stylesheet" href="assets/style.css?v=9" />
 <style>
 .sandbox-grid{display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start}
 .canvas-wrap{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
@@ -28,7 +28,7 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid 
 </style>
 </head>
 <body>
-<script src="assets/common.js?v=8"></script>
+<script src="assets/common.js?v=9"></script>
 <script>mountHeader('sandbox.html');</script>
 
 <main class="container">
@@ -442,7 +442,16 @@ freeCanvas.onpointermove = e => {
   } else if (paintingWater) spawn('water',p.x,p.y);
 };
 freeCanvas.onpointerup = () => {
-  if (dragging && dragging._throw){ dragging.vx=dragging._throw.vx; dragging.vy=dragging._throw.vy; delete dragging._throw; }
+  let th = {vx:0,vy:0};
+  if (dragging && dragging._throw){ th=dragging._throw; dragging.vx=th.vx; dragging.vy=th.vy; delete dragging._throw; }
+  if (dragging && dragging.magnetic){
+    bodies.forEach(b=>{
+      if (!b.attached) return;
+      b.heldByMagnet=false; b.attached=null;
+      b.vx=Math.max(-8,Math.min(8,th.vx*0.7));
+      b.vy=Math.max(-8,Math.min(8,th.vy*0.7));
+    });
+  }
   dragging=null; dragLast=null; paintingWater=false;
 };
 document.getElementById('dropAttached').onclick = () => {
