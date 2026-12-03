@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Merge 100 — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=16" />
+<link rel="stylesheet" href="assets/style.css?v=17" />
 <style>
 .merge-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .stat-pills{display:flex;gap:8px;flex-wrap:wrap}
@@ -39,7 +39,7 @@
 </style>
 </head>
 <body>
-<script src="assets/common.js?v=16"></script>
+<script src="assets/common.js?v=17"></script>
 <script>mountHeader('merge.html');</script>
 
 <main class="container">
@@ -136,8 +136,15 @@ document.getElementById('hintBtn').onclick=()=>{
   if (!hidden.length){ log.textContent='Подсказок пока нет — открывайте элементы.'; return; }
   const el=hidden[Math.floor(Math.random()*hidden.length)];
   spendStars(10);
-  const a=elements.find(x=>x.id===el.recipe[0]), b=elements.find(x=>x.id===el.recipe[1]);
-  log.innerHTML='<b>Подсказка:</b> '+a.emoji+' '+esc(a.name)+' + '+b.emoji+' '+esc(b.name)+' = ?';
+  found.push(el.id);
+  const p=getProgress(); p[KEY]=found; saveProgress(p);
+  lastNew=el.id;
+  const banner=document.getElementById('foundBanner');
+  banner.innerHTML='💡 Подсказка открыла: '+el.emoji+' <b>'+esc(el.name)+'</b> · −10 ⭐';
+  banner.classList.add('show');
+  log.innerHTML='<b>Открыто по подсказке:</b> '+el.emoji+' '+esc(el.name)+' — '+found.length+' / '+elements.length;
+  slots=[null,null];
+  render();
 };
 document.getElementById('resetMerge').onclick=()=>{
   if (!confirm('Сбросить все открытые элементы?')) return;
@@ -147,7 +154,7 @@ document.getElementById('resetMerge').onclick=()=>{
   document.getElementById('foundBanner').classList.remove('show');
   log.textContent='Прогресс сброшен. Начните заново!';
 };
-apiGet('data/elements.json?v=16').then(data=>{
+apiGet('data/elements.json?v=17').then(data=>{
   elements=data.elements;
   const p=getProgress();
   found=Array.isArray(p[KEY]) ? p[KEY] : ['water','fire','earth','air'];
