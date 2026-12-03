@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Переменные — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=14" />
+<link rel="stylesheet" href="assets/style.css?v=16" />
 </head>
 <body>
-<script src="assets/common.js?v=14"></script>
+<script src="assets/common.js?v=16"></script>
 <script>mountHeader('variables.html');</script>
 
 <main class="container">
@@ -41,7 +41,7 @@ function draw(){
 }
 search.oninput = draw;
 topic.onchange = draw;
-apiGet('data/variables.json?v=14').then(data => {
+apiGet('data/variables.json?v=16').then(data => {
   items = data;
   const topics = [...new Set(items.map(v => v.topic))].sort();
   topic.innerHTML = '<option value="all">Все темы</option>' + topics.map(t => '<option value="' + esc(t) + '">' + esc(t) + '</option>').join('');

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Merge 100 — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=15" />
+<link rel="stylesheet" href="assets/style.css?v=16" />
 <style>
 .merge-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .stat-pills{display:flex;gap:8px;flex-wrap:wrap}
@@ -39,7 +39,7 @@
 </style>
 </head>
 <body>
-<script src="assets/common.js?v=15"></script>
+<script src="assets/common.js?v=16"></script>
 <script>mountHeader('merge.html');</script>
 
 <main class="container">
@@ -135,7 +135,7 @@ document.getElementById('hintBtn').onclick=()=>{
   const hidden=elements.filter(x=>found.indexOf(x.id)<0 && x.recipe && x.recipe.every(r=>found.indexOf(r)>=0));
   if (!hidden.length){ log.textContent='Подсказок пока нет — открывайте элементы.'; return; }
   const el=hidden[Math.floor(Math.random()*hidden.length)];
-  const p=getProgress(); p.stars-=10; saveProgress(p); updateStarChips(p.stars);
+  spendStars(10);
   const a=elements.find(x=>x.id===el.recipe[0]), b=elements.find(x=>x.id===el.recipe[1]);
   log.innerHTML='<b>Подсказка:</b> '+a.emoji+' '+esc(a.name)+' + '+b.emoji+' '+esc(b.name)+' = ?';
 };
@@ -147,7 +147,7 @@ document.getElementById('resetMerge').onclick=()=>{
   document.getElementById('foundBanner').classList.remove('show');
   log.textContent='Прогресс сброшен. Начните заново!';
 };
-apiGet('data/elements.json?v=15').then(data=>{
+apiGet('data/elements.json?v=16').then(data=>{
   elements=data.elements;
   const p=getProgress();
   found=Array.isArray(p[KEY]) ? p[KEY] : ['water','fire','earth','air'];

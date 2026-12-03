@@ -119,8 +119,8 @@
       "name": "Облако",
       "emoji": "☁️",
       "recipe": [
-        "water",
-        "steam"
+        "steam",
+        "air"
       ]
     },
     {
@@ -128,8 +128,8 @@
       "name": "Камень",
       "emoji": "🪨",
       "recipe": [
-        "water",
-        "sea"
+        "lava",
+        "water"
       ]
     },
     {
@@ -137,8 +137,8 @@
       "name": "Песок",
       "emoji": "🏖️",
       "recipe": [
-        "water",
-        "mud"
+        "stone",
+        "wind"
       ]
     },
     {
@@ -146,7 +146,7 @@
       "name": "Растение",
       "emoji": "🌱",
       "recipe": [
-        "water",
+        "mud",
         "rain"
       ]
     },
@@ -155,8 +155,8 @@
       "name": "Металл",
       "emoji": "⚙️",
       "recipe": [
-        "water",
-        "energy"
+        "stone",
+        "fire"
       ]
     },
     {
@@ -164,8 +164,8 @@
       "name": "Стекло",
       "emoji": "🪟",
       "recipe": [
-        "water",
-        "lava"
+        "sand",
+        "fire"
       ]
     },
     {
@@ -173,8 +173,8 @@
       "name": "Кирпич",
       "emoji": "🧱",
       "recipe": [
-        "water",
-        "smoke"
+        "mud",
+        "fire"
       ]
     },
     {
@@ -182,8 +182,8 @@
       "name": "Дерево",
       "emoji": "🌳",
       "recipe": [
-        "water",
-        "mountain"
+        "plant",
+        "earth"
       ]
     },
     {
@@ -191,8 +191,8 @@
       "name": "Жизнь",
       "emoji": "🧬",
       "recipe": [
-        "water",
-        "dust"
+        "energy",
+        "mud"
       ]
     },
     {
@@ -200,8 +200,8 @@
       "name": "Животное",
       "emoji": "🐾",
       "recipe": [
-        "water",
-        "wind"
+        "life",
+        "earth"
       ]
     },
     {
@@ -209,8 +209,8 @@
       "name": "Рыба",
       "emoji": "🐟",
       "recipe": [
-        "water",
-        "cloud"
+        "life",
+        "sea"
       ]
     },
     {
@@ -218,8 +218,8 @@
       "name": "Птица",
       "emoji": "🐦",
       "recipe": [
-        "water",
-        "stone"
+        "life",
+        "air"
       ]
     },
     {
@@ -227,8 +227,8 @@
       "name": "Насекомое",
       "emoji": "🐛",
       "recipe": [
-        "water",
-        "sand"
+        "life",
+        "plant"
       ]
     },
     {
@@ -236,8 +236,8 @@
       "name": "Человек",
       "emoji": "🧑",
       "recipe": [
-        "water",
-        "plant"
+        "life",
+        "energy"
       ]
     },
     {
@@ -245,8 +245,8 @@
       "name": "Пепел",
       "emoji": "🌑",
       "recipe": [
-        "water",
-        "metal"
+        "fire",
+        "plant"
       ]
     },
     {
@@ -254,8 +254,8 @@
       "name": "Уголь",
       "emoji": "⬛",
       "recipe": [
-        "water",
-        "glass"
+        "tree",
+        "fire"
       ]
     },
     {
@@ -263,8 +263,8 @@
       "name": "Лёд",
       "emoji": "🧊",
       "recipe": [
-        "water",
-        "brick"
+        "rain",
+        "wind"
       ]
     },
     {
@@ -272,8 +272,8 @@
       "name": "Снег",
       "emoji": "❄️",
       "recipe": [
-        "water",
-        "tree"
+        "ice",
+        "cloud"
       ]
     },
     {
@@ -281,8 +281,8 @@
       "name": "Гроза",
       "emoji": "⛈️",
       "recipe": [
-        "water",
-        "life"
+        "cloud",
+        "energy"
       ]
     },
     {
@@ -290,17 +290,8 @@
       "name": "Молния",
       "emoji": "⚡",
       "recipe": [
-        "water",
-        "animal"
-      ]
-    },
-    {
-      "id": "rainbow",
-      "name": "Радуга",
-      "emoji": "🌈",
-      "recipe": [
-        "water",
-        "fish"
+        "storm",
+        "energy"
       ]
     },
     {
@@ -308,8 +299,17 @@
       "name": "Солнце",
       "emoji": "☀️",
       "recipe": [
-        "water",
-        "bird"
+        "energy",
+        "fire"
+      ]
+    },
+    {
+      "id": "rainbow",
+      "name": "Радуга",
+      "emoji": "🌈",
+      "recipe": [
+        "rain",
+        "sun"
       ]
     },
     {
@@ -317,8 +317,8 @@
       "name": "Луна",
       "emoji": "🌙",
       "recipe": [
-        "water",
-        "insect"
+        "stone",
+        "sun"
       ]
     },
     {
@@ -326,8 +326,8 @@
       "name": "Звезда",
       "emoji": "⭐",
       "recipe": [
-        "water",
-        "human"
+        "energy",
+        "sun"
       ]
     },
     {
@@ -335,8 +335,8 @@
       "name": "Небо",
       "emoji": "🌌",
       "recipe": [
-        "water",
-        "ash"
+        "air",
+        "cloud"
       ]
     },
     {
@@ -344,8 +344,8 @@
       "name": "Космос",
       "emoji": "🚀",
       "recipe": [
-        "water",
-        "coal"
+        "sky",
+        "star"
       ]
     },
     {
@@ -353,8 +353,8 @@
       "name": "Планета",
       "emoji": "🪐",
       "recipe": [
-        "water",
-        "ice"
+        "space",
+        "stone"
       ]
     },
     {
@@ -362,8 +362,8 @@
       "name": "Вулкан",
       "emoji": "🌋",
       "recipe": [
-        "water",
-        "snow"
+        "mountain",
+        "lava"
       ]
     },
     {
@@ -371,8 +371,8 @@
       "name": "Гейзер",
       "emoji": "⛲",
       "recipe": [
-        "water",
-        "storm"
+        "volcano",
+        "water"
       ]
     },
     {
@@ -380,8 +380,8 @@
       "name": "Река",
       "emoji": "🏞️",
       "recipe": [
-        "water",
-        "lightning"
+        "mountain",
+        "rain"
       ]
     },
     {
@@ -389,8 +389,8 @@
       "name": "Озеро",
       "emoji": "🏞️",
       "recipe": [
-        "water",
-        "rainbow"
+        "river",
+        "earth"
       ]
     },
     {
@@ -398,8 +398,8 @@
       "name": "Океан",
       "emoji": "🌊",
       "recipe": [
-        "water",
-        "sun"
+        "lake",
+        "sea"
       ]
     },
     {
@@ -407,8 +407,8 @@
       "name": "Волна",
       "emoji": "🌊",
       "recipe": [
-        "water",
-        "moon"
+        "ocean",
+        "wind"
       ]
     },
     {
@@ -416,8 +416,8 @@
       "name": "Пляж",
       "emoji": "🏖️",
       "recipe": [
-        "water",
-        "star"
+        "ocean",
+        "sand"
       ]
     },
     {
@@ -425,8 +425,8 @@
       "name": "Ракушка",
       "emoji": "🐚",
       "recipe": [
-        "water",
-        "sky"
+        "beach",
+        "life"
       ]
     },
     {
@@ -434,8 +434,8 @@
       "name": "Коралл",
       "emoji": "🪸",
       "recipe": [
-        "water",
-        "space"
+        "sea",
+        "plant"
       ]
     },
     {
@@ -443,8 +443,8 @@
       "name": "Водоросли",
       "emoji": "🌿",
       "recipe": [
-        "water",
-        "planet"
+        "sea",
+        "mud"
       ]
     },
     {
@@ -452,8 +452,8 @@
       "name": "Цветок",
       "emoji": "🌸",
       "recipe": [
-        "water",
-        "volcano"
+        "plant",
+        "rain"
       ]
     },
     {
@@ -461,8 +461,8 @@
       "name": "Семя",
       "emoji": "🌰",
       "recipe": [
-        "water",
-        "geyser"
+        "flower",
+        "earth"
       ]
     },
     {
@@ -470,8 +470,8 @@
       "name": "Фрукт",
       "emoji": "🍎",
       "recipe": [
-        "water",
-        "river"
+        "tree",
+        "rain"
       ]
     },
     {
@@ -479,8 +479,8 @@
       "name": "Яблоко",
       "emoji": "🍎",
       "recipe": [
-        "water",
-        "lake"
+        "fruit",
+        "tree"
       ]
     },
     {
@@ -488,8 +488,8 @@
       "name": "Лес",
       "emoji": "🌲",
       "recipe": [
-        "water",
-        "ocean"
+        "tree",
+        "tree"
       ]
     },
     {
@@ -497,8 +497,8 @@
       "name": "Трава",
       "emoji": "🌿",
       "recipe": [
-        "water",
-        "wave"
+        "seed",
+        "earth"
       ]
     },
     {
@@ -506,8 +506,8 @@
       "name": "Мох",
       "emoji": "🍀",
       "recipe": [
-        "water",
-        "beach"
+        "stone",
+        "plant"
       ]
     },
     {
@@ -515,8 +515,8 @@
       "name": "Гриб",
       "emoji": "🍄",
       "recipe": [
-        "water",
-        "shell"
+        "plant",
+        "mud"
       ]
     },
     {
@@ -524,8 +524,8 @@
       "name": "Бревно",
       "emoji": "🪵",
       "recipe": [
-        "water",
-        "coral"
+        "tree",
+        "metal"
       ]
     },
     {
@@ -533,8 +533,8 @@
       "name": "Бумага",
       "emoji": "📄",
       "recipe": [
-        "water",
-        "algae"
+        "log",
+        "water"
       ]
     },
     {
@@ -542,8 +542,8 @@
       "name": "Книга",
       "emoji": "📖",
       "recipe": [
-        "water",
-        "flower"
+        "paper",
+        "tree"
       ]
     },
     {
@@ -551,8 +551,8 @@
       "name": "Ручка",
       "emoji": "🖊️",
       "recipe": [
-        "water",
-        "seed"
+        "metal",
+        "paper"
       ]
     },
     {
@@ -561,7 +561,7 @@
       "emoji": "🖋️",
       "recipe": [
         "water",
-        "fruit"
+        "ash"
       ]
     },
     {
@@ -569,17 +569,8 @@
       "name": "Краска",
       "emoji": "🎨",
       "recipe": [
-        "water",
-        "apple"
-      ]
-    },
-    {
-      "id": "cloth",
-      "name": "Ткань",
-      "emoji": "🧵",
-      "recipe": [
-        "water",
-        "forest"
+        "dust",
+        "water"
       ]
     },
     {
@@ -587,8 +578,17 @@
       "name": "Нить",
       "emoji": "🧵",
       "recipe": [
-        "water",
-        "grass"
+        "plant",
+        "wind"
+      ]
+    },
+    {
+      "id": "cloth",
+      "name": "Ткань",
+      "emoji": "🧵",
+      "recipe": [
+        "thread",
+        "thread"
       ]
     },
     {
@@ -596,8 +596,8 @@
       "name": "Канат",
       "emoji": "🪢",
       "recipe": [
-        "water",
-        "moss"
+        "thread",
+        "log"
       ]
     },
     {
@@ -605,16 +605,7 @@
       "name": "Корзина",
       "emoji": "🧺",
       "recipe": [
-        "water",
-        "mushroom"
-      ]
-    },
-    {
-      "id": "house",
-      "name": "Дом",
-      "emoji": "🏠",
-      "recipe": [
-        "water",
+        "rope",
         "log"
       ]
     },
@@ -623,8 +614,8 @@
       "name": "Стена",
       "emoji": "🧱",
       "recipe": [
-        "water",
-        "paper"
+        "brick",
+        "brick"
       ]
     },
     {
@@ -632,8 +623,17 @@
       "name": "Крыша",
       "emoji": "🏠",
       "recipe": [
-        "water",
-        "book"
+        "log",
+        "stone"
+      ]
+    },
+    {
+      "id": "house",
+      "name": "Дом",
+      "emoji": "🏠",
+      "recipe": [
+        "wall",
+        "roof"
       ]
     },
     {
@@ -641,8 +641,8 @@
       "name": "Дверь",
       "emoji": "🚪",
       "recipe": [
-        "water",
-        "pen"
+        "log",
+        "metal"
       ]
     },
     {
@@ -650,8 +650,8 @@
       "name": "Стол",
       "emoji": "🪑",
       "recipe": [
-        "water",
-        "ink"
+        "log",
+        "log"
       ]
     },
     {
@@ -659,8 +659,8 @@
       "name": "Стул",
       "emoji": "🪑",
       "recipe": [
-        "water",
-        "paint"
+        "log",
+        "brick"
       ]
     },
     {
@@ -668,8 +668,8 @@
       "name": "Кровать",
       "emoji": "🛏️",
       "recipe": [
-        "water",
-        "cloth"
+        "cloth",
+        "log"
       ]
     },
     {
@@ -677,8 +677,8 @@
       "name": "Лампа",
       "emoji": "💡",
       "recipe": [
-        "water",
-        "thread"
+        "energy",
+        "glass"
       ]
     },
     {
@@ -686,8 +686,8 @@
       "name": "Машина",
       "emoji": "⚙️",
       "recipe": [
-        "water",
-        "rope"
+        "metal",
+        "energy"
       ]
     },
     {
@@ -695,8 +695,8 @@
       "name": "Колесо",
       "emoji": "🛞",
       "recipe": [
-        "water",
-        "basket"
+        "metal",
+        "wind"
       ]
     },
     {
@@ -704,8 +704,8 @@
       "name": "Двигатель",
       "emoji": "🔧",
       "recipe": [
-        "water",
-        "house"
+        "machine",
+        "fire"
       ]
     },
     {
@@ -713,8 +713,8 @@
       "name": "Автомобиль",
       "emoji": "🚗",
       "recipe": [
-        "water",
-        "wall"
+        "engine",
+        "wheel"
       ]
     },
     {
@@ -722,8 +722,8 @@
       "name": "Поезд",
       "emoji": "🚆",
       "recipe": [
-        "water",
-        "roof"
+        "car",
+        "metal"
       ]
     },
     {
@@ -731,8 +731,8 @@
       "name": "Самолёт",
       "emoji": "✈️",
       "recipe": [
-        "water",
-        "door"
+        "car",
+        "air"
       ]
     },
     {
@@ -740,8 +740,8 @@
       "name": "Корабль",
       "emoji": "🚢",
       "recipe": [
-        "water",
-        "table"
+        "log",
+        "sea"
       ]
     },
     {
@@ -749,8 +749,8 @@
       "name": "Велосипед",
       "emoji": "🚲",
       "recipe": [
-        "water",
-        "chair"
+        "wheel",
+        "wheel"
       ]
     },
     {
@@ -758,8 +758,8 @@
       "name": "Дорога",
       "emoji": "🛣️",
       "recipe": [
-        "water",
-        "bed"
+        "stone",
+        "sand"
       ]
     },
     {
@@ -767,8 +767,8 @@
       "name": "Мост",
       "emoji": "🌉",
       "recipe": [
-        "water",
-        "lamp"
+        "road",
+        "water"
       ]
     },
     {
@@ -776,8 +776,8 @@
       "name": "Город",
       "emoji": "🏙️",
       "recipe": [
-        "water",
-        "machine"
+        "house",
+        "house"
       ]
     },
     {
@@ -785,17 +785,8 @@
       "name": "Деревня",
       "emoji": "🏘️",
       "recipe": [
-        "water",
-        "wheel"
-      ]
-    },
-    {
-      "id": "farm",
-      "name": "Ферма",
-      "emoji": "🚜",
-      "recipe": [
-        "water",
-        "engine"
+        "house",
+        "tree"
       ]
     },
     {
@@ -803,8 +794,17 @@
       "name": "Поле",
       "emoji": "🌾",
       "recipe": [
-        "water",
-        "car"
+        "grass",
+        "earth"
+      ]
+    },
+    {
+      "id": "farm",
+      "name": "Ферма",
+      "emoji": "🚜",
+      "recipe": [
+        "field",
+        "house"
       ]
     },
     {
@@ -812,8 +812,8 @@
       "name": "Пшеница",
       "emoji": "🌾",
       "recipe": [
-        "water",
-        "train"
+        "field",
+        "sun"
       ]
     },
     {
@@ -821,8 +821,8 @@
       "name": "Хлеб",
       "emoji": "🍞",
       "recipe": [
-        "water",
-        "plane"
+        "wheat",
+        "fire"
       ]
     },
     {
@@ -830,8 +830,8 @@
       "name": "Еда",
       "emoji": "🍲",
       "recipe": [
-        "water",
-        "ship"
+        "bread",
+        "water"
       ]
     },
     {
@@ -839,8 +839,8 @@
       "name": "Суп",
       "emoji": "🍲",
       "recipe": [
-        "water",
-        "bicycle"
+        "food",
+        "fire"
       ]
     },
     {
@@ -848,8 +848,8 @@
       "name": "Соль",
       "emoji": "🧂",
       "recipe": [
-        "water",
-        "road"
+        "sea",
+        "sun"
       ]
     },
     {
@@ -857,8 +857,8 @@
       "name": "Сахар",
       "emoji": "🍬",
       "recipe": [
-        "water",
-        "bridge"
+        "plant",
+        "sun"
       ]
     },
     {
@@ -866,8 +866,8 @@
       "name": "Пряность",
       "emoji": "🌶️",
       "recipe": [
-        "water",
-        "city"
+        "flower",
+        "fire"
       ]
     },
     {
@@ -876,7 +876,7 @@
       "emoji": "🥤",
       "recipe": [
         "water",
-        "village"
+        "fruit"
       ]
     },
     {
@@ -884,8 +884,8 @@
       "name": "Чай",
       "emoji": "🍵",
       "recipe": [
-        "water",
-        "farm"
+        "drink",
+        "plant"
       ]
     }
   ]

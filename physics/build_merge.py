@@ -16,8 +16,8 @@ E = [
  ('animal','Животное','🐾',None), ('fish','Рыба','🐟',None), ('bird','Птица','🐦',None),
  ('insect','Насекомое','🐛',None), ('human','Человек','🧑',None), ('ash','Пепел','🌑',None),
  ('coal','Уголь','⬛',None), ('ice','Лёд','🧊',None), ('snow','Снег','❄️',None),
- ('storm','Гроза','⛈️',None), ('lightning','Молния','⚡',None), ('rainbow','Радуга','🌈',None),
- ('sun','Солнце','☀️',None), ('moon','Луна','🌙',None), ('star','Звезда','⭐',None),
+ ('storm','Гроза','⛈️',None), ('lightning','Молния','⚡',None), ('sun','Солнце','☀️',None),
+ ('rainbow','Радуга','🌈',None), ('moon','Луна','🌙',None), ('star','Звезда','⭐',None),
  ('sky','Небо','🌌',None), ('space','Космос','🚀',None), ('planet','Планета','🪐',None),
  ('volcano','Вулкан','🌋',None), ('geyser','Гейзер','⛲',None), ('river','Река','🏞️',None),
  ('lake','Озеро','🏞️',None), ('ocean','Океан','🌊',None), ('wave','Волна','🌊',None),
@@ -27,15 +27,15 @@ E = [
  ('grass','Трава','🌿',None), ('moss','Мох','🍀',None), ('mushroom','Гриб','🍄',None),
  ('log','Бревно','🪵',None), ('paper','Бумага','📄',None), ('book','Книга','📖',None),
  ('pen','Ручка','🖊️',None), ('ink','Чернила','🖋️',None), ('paint','Краска','🎨',None),
- ('cloth','Ткань','🧵',None), ('thread','Нить','🧵',None), ('rope','Канат','🪢',None),
- ('basket','Корзина','🧺',None), ('house','Дом','🏠',None), ('wall','Стена','🧱',None),
- ('roof','Крыша','🏠',None), ('door','Дверь','🚪',None), ('table','Стол','🪑',None),
+ ('thread','Нить','🧵',None), ('cloth','Ткань','🧵',None), ('rope','Канат','🪢',None),
+ ('basket','Корзина','🧺',None), ('wall','Стена','🧱',None), ('roof','Крыша','🏠',None),
+ ('house','Дом','🏠',None), ('door','Дверь','🚪',None), ('table','Стол','🪑',None),
  ('chair','Стул','🪑',None), ('bed','Кровать','🛏️',None), ('lamp','Лампа','💡',None),
  ('machine','Машина','⚙️',None), ('wheel','Колесо','🛞',None), ('engine','Двигатель','🔧',None),
  ('car','Автомобиль','🚗',None), ('train','Поезд','🚆',None), ('plane','Самолёт','✈️',None),
  ('ship','Корабль','🚢',None), ('bicycle','Велосипед','🚲',None), ('road','Дорога','🛣️',None),
  ('bridge','Мост','🌉',None), ('city','Город','🏙️',None), ('village','Деревня','🏘️',None),
- ('farm','Ферма','🚜',None), ('field','Поле','🌾',None), ('wheat','Пшеница','🌾',None),
+ ('field','Поле','🌾',None), ('farm','Ферма','🚜',None), ('wheat','Пшеница','🌾',None),
  ('bread','Хлеб','🍞',None), ('food','Еда','🍲',None), ('soup','Суп','🍲',None),
  ('salt','Соль','🧂',None), ('sugar','Сахар','🍬',None), ('spice','Пряность','🌶️',None),
  ('drink','Напиток','🥤',None), ('tea','Чай','🍵',None), ('coffee','Кофе','☕',None),
@@ -56,33 +56,53 @@ E = [
 
 E = E[:100]
 
+RECIPES = {
+ 'cloud':('steam','air'), 'stone':('lava','water'), 'sand':('stone','wind'),
+ 'plant':('mud','rain'), 'metal':('stone','fire'), 'glass':('sand','fire'),
+ 'brick':('mud','fire'), 'tree':('plant','earth'), 'life':('energy','mud'),
+ 'animal':('life','earth'), 'fish':('life','sea'), 'bird':('life','air'),
+ 'insect':('life','plant'), 'human':('life','energy'), 'ash':('fire','plant'),
+ 'coal':('tree','fire'), 'ice':('rain','wind'), 'snow':('ice','cloud'),
+ 'storm':('cloud','energy'), 'lightning':('storm','energy'), 'sun':('energy','fire'),
+ 'rainbow':('rain','sun'), 'moon':('stone','sun'), 'star':('energy','sun'),
+ 'sky':('air','cloud'), 'space':('sky','star'), 'planet':('space','stone'),
+ 'volcano':('mountain','lava'), 'geyser':('volcano','water'), 'river':('mountain','rain'),
+ 'lake':('river','earth'), 'ocean':('lake','sea'), 'wave':('ocean','wind'),
+ 'beach':('ocean','sand'), 'shell':('beach','life'), 'coral':('sea','plant'),
+ 'algae':('sea','mud'), 'flower':('plant','rain'), 'seed':('flower','earth'),
+ 'fruit':('tree','rain'), 'apple':('fruit','tree'), 'forest':('tree','tree'),
+ 'grass':('seed','earth'), 'moss':('stone','plant'), 'mushroom':('plant','mud'),
+ 'log':('tree','metal'), 'paper':('log','water'), 'book':('paper','tree'),
+ 'pen':('metal','paper'), 'ink':('water','ash'), 'paint':('dust','water'),
+ 'thread':('plant','wind'), 'cloth':('thread','thread'), 'rope':('thread','log'),
+ 'basket':('rope','log'), 'wall':('brick','brick'), 'roof':('log','stone'),
+ 'house':('wall','roof'), 'door':('log','metal'), 'table':('log','log'),
+ 'chair':('log','brick'), 'bed':('cloth','log'), 'lamp':('energy','glass'),
+ 'machine':('metal','energy'), 'wheel':('metal','wind'), 'engine':('machine','fire'),
+ 'car':('engine','wheel'), 'train':('car','metal'), 'plane':('car','air'),
+ 'ship':('log','sea'), 'bicycle':('wheel','wheel'), 'road':('stone','sand'),
+ 'bridge':('road','water'), 'city':('house','house'), 'village':('house','tree'),
+ 'field':('grass','earth'), 'farm':('field','house'), 'wheat':('field','sun'),
+ 'bread':('wheat','fire'), 'food':('bread','water'), 'soup':('food','fire'),
+ 'salt':('sea','sun'), 'sugar':('plant','sun'), 'spice':('flower','fire'),
+ 'drink':('water','fruit'), 'tea':('drink','plant')
+}
+
 used = set()
 elements = []
 for eid, name, emoji, recipe in E:
-    if recipe:
-        used.add(tuple(sorted(recipe)))
+    if recipe is None: recipe = RECIPES.get(eid)
+    if recipe: used.add(tuple(sorted(recipe)))
     elements.append({'id':eid,'name':name,'emoji':emoji,'recipe':list(recipe) if recipe else None})
 
-# автоматически подбираем уникальные рецепты из уже созданных элементов
-BASE = 14
-for idx, el in enumerate(elements):
-    if idx < BASE or el['recipe']: continue
-    found = None
-    for i in range(len(elements)-len(E)+0, 0, -1):
-        pass
-    pool = [x['id'] for x in elements if x is not el]
-    # ищем среди элементов, идущих раньше в списке
-    idx = elements.index(el)
-    earlier = [x['id'] for x in elements[:idx]]
-    for a in range(len(earlier)):
-        for b in range(a, len(earlier)):
-            key = tuple(sorted((earlier[a], earlier[b])))
-            if key not in used:
-                found = [earlier[a], earlier[b]]
-                used.add(key)
-                break
-        if found: break
-    el['recipe'] = found if found else ['water','fire']
+# проверка: рецепты не дублируются и используют только предыдущие элементы
+ids = [x['id'] for x in elements]
+for n, el in enumerate(elements):
+    if not el['recipe']: continue
+    for r in el['recipe']:
+        assert r in ids[:n], (el['id'], r, 'ingredient not discovered yet')
+    key = tuple(sorted(el['recipe']))
+    assert key in used
 
 os.makedirs('data', exist_ok=True)
 with open('data/elements.json','w',encoding='utf-8') as f:
