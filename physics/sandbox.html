@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Песочница — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=6" />
+<link rel="stylesheet" href="assets/style.css?v=7" />
 <style>
 .sandbox-grid{display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start}
 .canvas-wrap{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
@@ -28,7 +28,7 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid 
 </style>
 </head>
 <body>
-<script src="assets/common.js?v=6"></script>
+<script src="assets/common.js?v=7"></script>
 <script>mountHeader('sandbox.html');</script>
 
 <main class="container">
@@ -189,7 +189,7 @@ const ITEMS = [
   {id:'water', em:'💧', name:'Вода', color:'#0ea5e9', r:5, mass:0.2, mat:'liquid', desc:'Жидкость: капли падают и растекаются по полу, гасят огонь.'},
   {id:'fire', em:'🔥', name:'Огонь', color:'#ef4444', r:16, mass:0.5, mat:'fire', desc:'Источник тепла. Гаснет при контакте с водой или огнетушителем.'},
   {id:'ext', em:'🧯', name:'Огнетушитель', color:'#dc2626', r:17, mass:2, mat:'metal', desc:'Тушит огонь поблизости и притягивается к magnetам.'},
-  {id:'magnet', em:'🧲', name:'Магнит', color:'#8b5cf6', r:18, mass:2, mat:'metal', magnetic:true, desc:'Притягивает металлические предметы: железо, груз, пружину и огнетушитель.'},
+  {id:'magnet', em:'🧲', name:'Магнит', color:'#8b5cf6', r:18, mass:2, mat:'metal', magnetic:true, desc:'Притягивает ВСЁ вокруг. Перетащите его — и он поднимет предметы за собой.'},
   {id:'iron', em:'⚙️', name:'Железо', color:'#64748b', r:15, mass:3, mat:'metal', desc:'Металлический предмет, который тянется к магниту.'},
   {id:'lever', em:'⚖️', name:'Рычаг', color:'#a16207', r:20, mass:1, mat:'wood', desc:'Лёгкая доска: под грузом наклоняется и толкает соседей.'},
   {id:'load', em:'🏋️', name:'Груз', color:'#475569', r:20, mass:5, mat:'metal', desc:'Очень тяжёлый груз — тянется к магниту и хорошо давит на рычаг.'},
@@ -214,7 +214,7 @@ function spawn(type,x,y){
 function stepFree(){
   const dt = 0.016;
   bodies.forEach(b=>{
-    if (b === dragging) return;
+    if (b === dragging || b.heldByMagnet) return;
     b.vy += (b.puddle ? 0 : freeG * dt * 6);
     bodies.forEach(f=>{
       if (f.type === 'fan' && b !== f && b.mass < 2){
@@ -223,10 +223,11 @@ function stepFree(){
       }
     });
     bodies.forEach(m=>{
-      if (m.magnetic && b !== m && b.mat === 'metal'){
+      if (m.magnetic && b !== m && !b.magnetic){
         const dx=m.x-b.x, dy=m.y-b.y, d2=dx*dx+dy*dy;
-        if (d2 < 170*170 && d2 > 36){
-          const d = Math.sqrt(d2), force = 12000/(d2+500);
+        if (d2 < 190*190 && d2 > 36){
+          const d = Math.sqrt(d2);
+          const force = (m === dragging ? 26000 : 11000) / (d2 + 500);
           b.vx += dx/d*force*dt; b.vy += dy/d*force*dt;
         }
       }
@@ -283,9 +284,26 @@ function drawFree(){
   fctx.fillStyle = ground; fctx.fillRect(0,FREE_GROUND,720,420-FREE_GROUND);
   fctx.strokeStyle = dark ? '#64748b' : '#64748b'; fctx.lineWidth=3;
   fctx.beginPath();fctx.moveTo(0,FREE_GROUND);fctx.lineTo(720,FREE_GROUND);fctx.stroke();
+  const mt = performance.now()/1000;
   bodies.filter(b=>b.magnetic).forEach(m=>{
-    fctx.strokeStyle='rgba(139,92,246,.18)'; fctx.lineWidth=2;
-    [55,110,165].forEach(r=>{fctx.beginPath();fctx.arc(m.x,m.y,r,0,Math.PI*2);fctx.stroke();});
+    const glow=fctx.createRadialGradient(m.x,m.y,5,m.x,m.y,155);
+    glow.addColorStop(0,'rgba(139,92,246,.20)'); glow.addColorStop(1,'rgba(139,92,246,0)');
+    fctx.fillStyle=glow; fctx.beginPath(); fctx.arc(m.x,m.y,155,0,Math.PI*2); fctx.fill();
+    fctx.setLineDash([6,9]); fctx.strokeStyle='rgba(167,139,250,.38)';
+    [60,110,160].forEach((rr,i)=>{
+      fctx.lineWidth = i === 0 ? 2 : 1;
+      fctx.beginPath();fctx.arc(m.x,m.y,rr+Math.sin(mt*2+i)*4,0,Math.PI*2);fctx.stroke();
+    });
+    fctx.setLineDash([]);
+    for(let k=0;k<6;k++){
+      const a=mt*1.2+k*Math.PI/3, rad=110+Math.sin(mt*2+k)*16;
+      fctx.fillStyle='rgba(167,139,250,.75)';
+      fctx.beginPath();fctx.arc(m.x+Math.cos(a)*rad,m.y+Math.sin(a)*rad,3,0,Math.PI*2);fctx.fill();
+    }
+    bodies.filter(b=>b.attached && !b.magnetic).forEach(b=>{
+      fctx.strokeStyle='rgba(167,139,250,.55)';fctx.setLineDash([4,4]);fctx.lineWidth=2;
+      fctx.beginPath();fctx.moveTo(m.x,m.y);fctx.lineTo(b.x,b.y);fctx.stroke();fctx.setLineDash([]);
+    });
   });
   function rr(x,y,w,h,r){
     fctx.beginPath();
@@ -330,11 +348,19 @@ function drawFree(){
         fctx.strokeStyle='#475569';fctx.lineWidth=4;fctx.beginPath();fctx.moveTo(r*0.4,-r*0.8);fctx.lineTo(r*0.9,-r*0.9);fctx.stroke();
         fctx.fillStyle='#fff';fctx.font='bold 11px sans-serif';fctx.textAlign='center';fctx.fillText('🧯',0,4);
         break;
-      case 'magnet':
-        fctx.strokeStyle=b.color;fctx.lineWidth=11;fctx.lineCap='butt';
-        fctx.beginPath();fctx.arc(0,0,r*0.75,Math.PI*0.15,Math.PI*1.85);fctx.stroke();
-        fctx.fillStyle='#ef4444';fctx.fillRect(-r*1.05,-r*0.85,12,12);fctx.fillRect(r*0.75,-r*0.85,12,12);
+      case 'magnet': {
+        fctx.shadowColor='rgba(139,92,246,.9)'; fctx.shadowBlur=18+Math.sin(mt*3)*6;
+        const grad=fctx.createLinearGradient(-r,-r,r,r);
+        grad.addColorStop(0,'#ef4444'); grad.addColorStop(.5,'#a855f7'); grad.addColorStop(1,'#3b82f6');
+        fctx.strokeStyle=grad; fctx.lineWidth=12; fctx.lineCap='round';
+        fctx.beginPath();fctx.arc(0,0,r*0.78,Math.PI*0.2,Math.PI*1.8);fctx.stroke();
+        fctx.shadowBlur=0;
+        fctx.fillStyle='#ef4444'; fctx.fillRect(-r*1.1,-r*0.9,13,12);
+        fctx.fillStyle='#3b82f6'; fctx.fillRect(r*0.72,-r*0.9,13,12);
+        fctx.fillStyle='#fff'; fctx.font='bold 11px sans-serif'; fctx.textAlign='center';
+        fctx.fillText('N',-r*0.95,-r*1.0); fctx.fillText('S',r*0.95,-r*1.0);
         break;
+      }
       case 'iron': {
         fctx.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,rad=k%2?r:r*1.05;const px=Math.cos(a)*rad,py=Math.sin(a)*rad;k?fctx.lineTo(px,py):fctx.moveTo(px,py);}fctx.closePath();fctx.fill();fctx.stroke();
         fctx.fillStyle=b.color;fctx.beginPath();fctx.arc(0,0,r*0.35,0,Math.PI*2);fctx.fill();
@@ -400,6 +426,16 @@ freeCanvas.onpointerdown = e => {
     dragging.vx=0; dragging.vy=0;
     if (dragging.mat === 'liquid'){ dragging.puddle=false; dragging.rx=dragging.r; dragging.ry=dragging.r; }
     dragLast = {x:p.x,y:p.y};
+    if (dragging.magnetic){
+      bodies.forEach(b=>{
+        if (b === dragging || b.attached) return;
+        if (Math.hypot(b.x-dragging.x,b.y-dragging.y) < 150){
+          b.attached={mx:b.x-dragging.x, my:b.y-dragging.y};
+          b.heldByMagnet=true; b.vx=0; b.vy=0;
+          if (b.mat === 'liquid'){ b.puddle=false; b.rx=b.r; b.ry=b.r; }
+        }
+      });
+    }
     freeCanvas.setPointerCapture(e.pointerId);
   } else if (e.shiftKey){ paintingWater=true; spawn('water',p.x,p.y); }
 };
@@ -411,10 +447,25 @@ freeCanvas.onpointermove = e => {
     dragging.y=Math.max(dragging.r,Math.min(FREE_GROUND-dragging.r,p.y));
     dragging._throw={vx:Math.max(-8,Math.min(8,dx*0.6)),vy:Math.max(-8,Math.min(8,dy*0.6))};
     dragLast={x:p.x,y:p.y};
+    if (dragging.magnetic){
+      bodies.filter(b=>b.attached).forEach(b=>{
+        b.x=dragging.x+b.attached.mx;
+        b.y=dragging.y+b.attached.my;
+      });
+    }
   } else if (paintingWater) spawn('water',p.x,p.y);
 };
 freeCanvas.onpointerup = () => {
-  if (dragging && dragging._throw){ dragging.vx=dragging._throw.vx; dragging.vy=dragging._throw.vy; delete dragging._throw; }
+  let th = {vx:0,vy:0};
+  if (dragging && dragging._throw){ th=dragging._throw; dragging.vx=th.vx; dragging.vy=th.vy; delete dragging._throw; }
+  if (dragging && dragging.magnetic){
+    bodies.filter(b=>b.attached).forEach(b=>{
+      b.heldByMagnet=false;
+      b.vx=Math.max(-8,Math.min(8,th.vx*0.7));
+      b.vy=Math.max(-8,Math.min(8,th.vy*0.7));
+      b.attached=null;
+    });
+  }
   dragging=null; dragLast=null; paintingWater=false;
 };
 document.getElementById('clearFree').onclick = () => { bodies=[]; drawFree(); document.getElementById('freeMsg').textContent='Поле очищено.'; };
