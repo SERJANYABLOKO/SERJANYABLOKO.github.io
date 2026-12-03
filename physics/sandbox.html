@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Песочница — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=9" />
+<link rel="stylesheet" href="assets/style.css?v=10" />
 <style>
 .sandbox-grid{display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start}
 .canvas-wrap{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
@@ -28,7 +28,7 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid 
 </style>
 </head>
 <body>
-<script src="assets/common.js?v=9"></script>
+<script src="assets/common.js?v=10"></script>
 <script>mountHeader('sandbox.html');</script>
 
 <main class="container">
@@ -69,10 +69,13 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid 
         <h2>Инвентарь <span class="badge">∞</span></h2>
         <div class="hint" style="color:var(--muted);font-size:.8rem;margin-bottom:12px">Перетаскивайте предметы — они падают, сталкиваются и реагируют друг на друга.</div>
         <div class="slider-row"><label>Гравитация (<span id="freeGravVal">9.8</span> м/с²)<input id="freeGrav" type="range" min="-5" max="20" step="0.1" value="9.8" /></label></div>
+        <div class="slider-row"><label>Ветер (<span id="windVal">0</span>)<input id="wind" type="range" min="-20" max="20" value="0" /></label></div>
         <div class="type-actions" style="margin-bottom:12px"><button class="btn light small" id="zeroG">Невесомость</button><button class="btn ghost small" id="earthG">Земля</button></div>
+        <div class="type-actions" style="margin-bottom:12px"><button class="btn small" id="boomBtn">Взрыв 💥</button><button class="btn ghost small" id="rainBtn">Дождь 🌧️</button><button class="btn ghost small" id="pauseBtn">Пауза</button></div>
         <div class="inventory" id="inventory"></div>
         <div class="type-actions" style="margin-top:14px"><button class="btn ghost small" id="clearFree">Очистить поле</button><button class="btn light small" id="dropAttached">Отпустить всё</button></div>
-        <div class="item-info" id="itemInfo">Наведите на предмет, чтобы узнать, что он делает.</div>
+        <div class="counter" id="freeCounter" style="margin-top:12px">Предметов: 0</div>
+        <div class="item-info" id="itemInfo">Кликните по предмету, чтобы добавить его, или перетащите на поле.</div>
       </aside>
     </div>
   </div>
@@ -202,6 +205,7 @@ const freeCanvas = document.getElementById('freeCanvas');
 const fctx = freeCanvas.getContext('2d');
 const FREE_GROUND = 560;
 let bodies = [], dragging = null, dragLast = null, freeG = 9.8, freeRaf = null, paintingWater = false;
+let wind = 0, paused = false, blast = 0;
 function spawn(type,x,y){
   const it = ITEMS.find(i => i.id === type); if (!it) return;
   if (type === 'water'){
@@ -212,10 +216,14 @@ function spawn(type,x,y){
   if (bodies.length > 500) bodies.splice(0, bodies.length - 500);
 }
 function stepFree(){
+  if (paused){ freeRaf = requestAnimationFrame(stepFree); return; }
   const dt = 0.016;
+  if (blast > 0) blast -= 0.04;
   bodies.forEach(b=>{
+    b.px=b.x; b.py=b.y;
     if (b === dragging || b.heldByMagnet) return;
     b.vy += (b.puddle ? 0 : freeG * dt * 6);
+    b.vx += wind * dt * 0.8;
     bodies.forEach(f=>{
       if (f.type === 'fan' && b !== f && b.mass < 2){
         const dx = b.x - f.x;
@@ -304,8 +312,18 @@ function drawFree(){
     fctx.moveTo(x+r,y); fctx.arcTo(x+w,y,x+w,y+h,r); fctx.arcTo(x+w,y+h,x,y+h,r);
     fctx.arcTo(x,y+h,x,y,r); fctx.arcTo(x,y,x+w,y,r); fctx.closePath();
   }
+  const sun=fctx.createRadialGradient(635,62,6,635,62,52);
+  sun.addColorStop(0,dark?'rgba(253,224,71,.35)':'rgba(253,224,71,.9)');
+  sun.addColorStop(1,'rgba(253,224,71,0)');
+  fctx.fillStyle=sun;fctx.beginPath();fctx.arc(635,62,52,0,Math.PI*2);fctx.fill();
   bodies.forEach(b=>{
     const r=b.r;
+    fctx.fillStyle='rgba(0,0,0,.16)';
+    fctx.beginPath();fctx.ellipse(b.x,FREE_GROUND+6,(b.rx||r)*1.1,r*0.28,0,0,Math.PI*2);fctx.fill();
+    if (b.px !== undefined && Math.hypot(b.x-b.px,b.y-b.py)>3){
+      fctx.strokeStyle='rgba(255,255,255,.35)';fctx.lineWidth=2;
+      fctx.beginPath();fctx.moveTo(b.px,b.py);fctx.lineTo(b.x,b.y);fctx.stroke();
+    }
     fctx.save(); fctx.translate(b.x,b.y);
     if (b.mat === 'liquid'){
       fctx.globalAlpha=0.8; fctx.fillStyle=b.color;
@@ -381,12 +399,25 @@ function drawFree(){
     }
     fctx.restore();
   });
+  if (blast > 0){
+    const g=fctx.createRadialGradient(360,250,10,360,250,60+(1-blast)*160);
+    g.addColorStop(0,'rgba(253,224,71,'+(blast*0.5).toFixed(3)+')');
+    g.addColorStop(1,'rgba(249,115,22,0)');
+    fctx.fillStyle=g;fctx.beginPath();fctx.arc(360,250,60+(1-blast)*160,0,Math.PI*2);fctx.fill();
+  }
+  const c=document.getElementById('freeCounter');
+  if (c) c.textContent='Предметов: '+bodies.length+(paused?' · пауза':'');
 }
 document.getElementById('inventory').innerHTML = ITEMS.map(it=>
   '<div class="inv-item" draggable="true" data-id="'+it.id+'"><span class="em">'+it.em+'</span>'+it.name+'<div class="qty">∞</div></div>').join('');
 document.querySelectorAll('.inv-item').forEach(el=>{
   el.ondragstart = e => e.dataTransfer.setData('text/plain', el.dataset.id);
   el.onmouseenter = () => document.getElementById('itemInfo').textContent = ITEMS.find(i=>i.id===el.dataset.id).desc;
+  el.onclick = () => {
+    const type=el.dataset.id;
+    spawn(type,80+Math.random()*560,40+Math.random()*90);
+    document.getElementById('freeMsg').textContent = ITEMS.find(i=>i.id===type).name+' добавлен.';
+  };
 });
 freeCanvas.ondragover = e => e.preventDefault();
 freeCanvas.ondrop = e => {
@@ -467,6 +498,28 @@ document.getElementById('clearFree').onclick = () => { bodies=[]; drawFree(); do
 document.getElementById('freeGrav').oninput = e => { freeG=Number(e.target.value); document.getElementById('freeGravVal').textContent=freeG.toFixed(1); };
 document.getElementById('zeroG').onclick = () => { freeG=0; document.getElementById('freeGrav').value=0; document.getElementById('freeGravVal').textContent='0.0'; };
 document.getElementById('earthG').onclick = () => { freeG=9.8; document.getElementById('freeGrav').value=9.8; document.getElementById('freeGravVal').textContent='9.8'; };
+document.getElementById('wind').oninput = e => { wind=Number(e.target.value); document.getElementById('windVal').textContent=wind; };
+document.getElementById('boomBtn').onclick = () => {
+  blast=1;
+  bodies.forEach(b=>{
+    if (b === dragging || b.heldByMagnet) return;
+    const dx=b.x-360, dy=b.y-250, d=Math.hypot(dx,dy)||1;
+    if (d<280){
+      const power=(280-d)/280*520/b.mass;
+      b.vx+=dx/d*power; b.vy+=dy/d*power;
+    }
+  });
+  document.getElementById('freeMsg').textContent='💥 Взрыв! Предметы разлетелись.';
+};
+document.getElementById('rainBtn').onclick = () => {
+  for(let n=0;n<18;n++) spawn('water',30+Math.random()*660,20+Math.random()*120);
+  document.getElementById('freeMsg').textContent='🌧️ Дождь пошёл!';
+};
+document.getElementById('pauseBtn').onclick = e => {
+  paused=!paused;
+  e.target.textContent=paused?'Продолжить':'Пауза';
+  document.getElementById('freeMsg').textContent=paused?'Пауза — опыт остановлен.':'Опыт продолжается.';
+};
 stepFree();
 
 /* ================= РЕЖИМ 3: НАГРЕВАНИЕ ================= */
