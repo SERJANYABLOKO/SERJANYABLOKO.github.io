@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Merge 100 — Serjant Lab</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css?v=15" />
+<style>
+.merge-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.stat-pills{display:flex;gap:8px;flex-wrap:wrap}
+.merge-station{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+.slot{min-height:120px;border:2px dashed var(--border);border-radius:14px;display:grid;place-items:center;cursor:pointer;transition:.2s;background:var(--bg)}
+.slot:hover{border-color:var(--primary)}
+.slot.filled{border-style:solid;border-color:var(--primary);background:var(--soft)}
+.slot .em{font-size:2.6rem;line-height:1}
+.slot .nm{font-size:.8rem;font-weight:700;margin-top:6px}
+.slot .ph{color:var(--muted);font-size:.8rem}
+.merge-arrow{font-size:1.8rem;color:var(--primary);font-weight:800}
+.merge-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:-6px;margin-bottom:16px}
+.inv-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.inv-head h2{font-size:1.05rem}
+.merge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:9px}
+.el-card{border:1px solid var(--border);background:var(--card);border-radius:13px;padding:12px 8px;text-align:center;cursor:pointer;transition:.2s;min-height:92px}
+.el-card:hover{transform:translateY(-3px);border-color:var(--primary);box-shadow:0 10px 24px rgba(14,165,233,.13)}
+.el-card .em{font-size:1.9rem;display:block}
+.el-card .nm{display:block;font-size:.72rem;font-weight:700;margin-top:5px;line-height:1.2}
+.el-card.locked{background:var(--surface-2,var(--soft));opacity:.55;cursor:default}
+.el-card.locked .em{filter:blur(6px);opacity:.5}
+.el-card.new{animation:pop .5s ease;border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.log{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:.8rem;color:var(--muted);margin-top:16px;min-height:42px}
+.log b{color:var(--text)}
+.fail{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.found-banner{background:linear-gradient(135deg,#0ea5e9,#22c55e);color:#fff;border-radius:14px;padding:14px 18px;margin-bottom:16px;display:none}
+.found-banner.show{display:block;animation:pop .4s}
+@media(max-width:620px){.merge-station{grid-template-columns:1fr;gap:8px}.merge-arrow{transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+<script src="assets/common.js?v=15"></script>
+<script>mountHeader('merge.html');</script>
+
+<main class="container">
+  <div class="merge-head">
+    <div><h1>Merge 100</h1><p class="lead" style="font-size:.9rem">Соединяйте элементы и открывайте все 100 — рецепты скрыты до открытия.</p></div>
+    <div class="stat-pills"><span class="hud-pill" id="foundCount">Открыто: 4 / 100</span><span class="hud-pill">⭐ <span data-star-balance>0</span></span></div>
+  </div>
+
+  <div class="found-banner" id="foundBanner"></div>
+
+  <div class="merge-station">
+    <div class="slot" id="slotA" data-slot="0"><span class="ph">Первый элемент</span></div>
+    <div class="merge-arrow">+</div>
+    <div class="slot" id="slotB" data-slot="1"><span class="ph">Второй элемент</span></div>
+  </div>
+  <div class="merge-actions">
+    <button class="btn" id="mergeBtn">Слить →</button>
+    <button class="btn ghost" id="clearSlots">Очистить</button>
+    <button class="btn light" id="hintBtn">Подсказка · 10 ⭐</button>
+  </div>
+
+  <div class="inv-head"><h2>Инвентарь</h2><span class="counter" id="invCounter"></span></div>
+  <div class="merge-grid" id="mergeGrid"></div>
+  <div class="log" id="mergeLog">Нажмите на два элемента выше, затем «Слить».</div>
+  <div class="type-actions" style="margin-top:16px"><button class="btn ghost small" id="resetMerge">Сбросить прогресс</button></div>
+</main>
+
+<script>
+mountFooter();
+const KEY = 'phys:merge';
+const grid = document.getElementById('mergeGrid');
+const log = document.getElementById('mergeLog');
+let elements = [], found = [], slots = [null,null], lastNew = null;
+
+function cardHTML(el, isFound){
+  if (!isFound) return '<div class="el-card locked"><span class="em">?</span><span class="nm">???</span></div>';
+  const cls = lastNew === el.id ? ' new' : '';
+  return '<div class="el-card'+cls+'" data-id="'+el.id+'"><span class="em">'+el.emoji+'</span><span class="nm">'+esc(el.name)+'</span></div>';
+}
+function render(){
+  grid.innerHTML = elements.map(el => cardHTML(el, found.indexOf(el.id) >= 0)).join('');
+  document.getElementById('foundCount').textContent='Открыто: '+found.length+' / '+elements.length;
+  document.getElementById('invCounter').textContent=found.length+' из '+elements.length+' найдено';
+  renderSlots();
+}
+function renderSlots(){
+  slots.forEach((id,n)=>{
+    const slot=document.getElementById('slot'+(n?'B':'A'));
+    const el=elements.find(x=>x.id===id);
+    slot.classList.toggle('filled',!!el);
+    slot.innerHTML=el?'<div><div class="em">'+el.emoji+'</div><div class="nm">'+esc(el.name)+'</div></div>':'<span class="ph">'+(n?'Второй элемент':'Первый элемент')+'</span>';
+  });
+}
+function put(id){
+  const n = slots[0] === null ? 0 : slots[1] === null ? 1 : 1;
+  slots[n] = id;
+  renderSlots();
+}
+function merge(){
+  if (!slots[0] || !slots[1]){ log.textContent='Выберите два элемента.'; return; }
+  const key=[slots[0],slots[1]].sort().join('+');
+  const el=elements.find(x=>x.recipe && [x.recipe[0],x.recipe[1]].sort().join('+')===key);
+  if (!el){
+    document.querySelector('.merge-station').classList.add('fail');
+    setTimeout(()=>document.querySelector('.merge-station').classList.remove('fail'),350);
+    log.innerHTML='<b>Ничего не получилось.</b> Попробуйте другую пару.';
+    return;
+  }
+  if (found.indexOf(el.id) >= 0){
+    log.innerHTML='<b>Уже открыто:</b> '+el.emoji+' '+esc(el.name)+'.';
+    return;
+  }
+  found.push(el.id);
+  lastNew=el.id;
+  const p=getProgress(); p[KEY]=found; saveProgress(p);
+  addStars(3);
+  const banner=document.getElementById('foundBanner');
+  banner.innerHTML='🎉 Новый элемент: '+el.emoji+' <b>'+esc(el.name)+'</b> · +3 ⭐';
+  banner.classList.add('show');
+  log.innerHTML='<b>Открыто:</b> '+el.emoji+' '+esc(el.name)+' — '+found.length+' / '+elements.length;
+  slots=[null,null];
+  render();
+}
+grid.onclick=e=>{
+  const card=e.target.closest('.el-card[data-id]');
+  if (card) put(card.dataset.id);
+};
+document.querySelectorAll('.slot').forEach(s=>s.onclick=()=>{ slots[Number(s.dataset.slot)]=null; renderSlots(); });
+document.getElementById('mergeBtn').onclick=merge;
+document.getElementById('clearSlots').onclick=()=>{slots=[null,null];renderSlots();};
+document.getElementById('hintBtn').onclick=()=>{
+  if (getStars()<10){ log.textContent='Не хватает 10 ⭐.'; return; }
+  const hidden=elements.filter(x=>found.indexOf(x.id)<0 && x.recipe && x.recipe.every(r=>found.indexOf(r)>=0));
+  if (!hidden.length){ log.textContent='Подсказок пока нет — открывайте элементы.'; return; }
+  const el=hidden[Math.floor(Math.random()*hidden.length)];
+  const p=getProgress(); p.stars-=10; saveProgress(p); updateStarChips(p.stars);
+  const a=elements.find(x=>x.id===el.recipe[0]), b=elements.find(x=>x.id===el.recipe[1]);
+  log.innerHTML='<b>Подсказка:</b> '+a.emoji+' '+esc(a.name)+' + '+b.emoji+' '+esc(b.name)+' = ?';
+};
+document.getElementById('resetMerge').onclick=()=>{
+  if (!confirm('Сбросить все открытые элементы?')) return;
+  found=['water','fire','earth','air'];
+  const p=getProgress(); p[KEY]=found; saveProgress(p);
+  slots=[null,null]; lastNew=null; render();
+  document.getElementById('foundBanner').classList.remove('show');
+  log.textContent='Прогресс сброшен. Начните заново!';
+};
+apiGet('data/elements.json?v=15').then(data=>{
+  elements=data.elements;
+  const p=getProgress();
+  found=Array.isArray(p[KEY]) ? p[KEY] : ['water','fire','earth','air'];
+  render();
+}).catch(err=>{ grid.innerHTML='<div class="empty">Ошибка: '+esc(err.message)+'</div>'; });
+</script>
+</body>
+</html>

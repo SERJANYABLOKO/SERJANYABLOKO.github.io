@@ -1,0 +1,892 @@
+{
+  "elements": [
+    {
+      "id": "water",
+      "name": "Вода",
+      "emoji": "💧",
+      "recipe": null
+    },
+    {
+      "id": "fire",
+      "name": "Огонь",
+      "emoji": "🔥",
+      "recipe": null
+    },
+    {
+      "id": "earth",
+      "name": "Земля",
+      "emoji": "🌍",
+      "recipe": null
+    },
+    {
+      "id": "air",
+      "name": "Воздух",
+      "emoji": "💨",
+      "recipe": null
+    },
+    {
+      "id": "steam",
+      "name": "Пар",
+      "emoji": "♨️",
+      "recipe": [
+        "water",
+        "fire"
+      ]
+    },
+    {
+      "id": "sea",
+      "name": "Море",
+      "emoji": "🌊",
+      "recipe": [
+        "water",
+        "water"
+      ]
+    },
+    {
+      "id": "mud",
+      "name": "Грязь",
+      "emoji": "🟤",
+      "recipe": [
+        "water",
+        "earth"
+      ]
+    },
+    {
+      "id": "rain",
+      "name": "Дождь",
+      "emoji": "🌧️",
+      "recipe": [
+        "water",
+        "air"
+      ]
+    },
+    {
+      "id": "energy",
+      "name": "Энергия",
+      "emoji": "⚡",
+      "recipe": [
+        "fire",
+        "fire"
+      ]
+    },
+    {
+      "id": "lava",
+      "name": "Лава",
+      "emoji": "🌋",
+      "recipe": [
+        "fire",
+        "earth"
+      ]
+    },
+    {
+      "id": "smoke",
+      "name": "Дым",
+      "emoji": "🌫️",
+      "recipe": [
+        "fire",
+        "air"
+      ]
+    },
+    {
+      "id": "mountain",
+      "name": "Гора",
+      "emoji": "⛰️",
+      "recipe": [
+        "earth",
+        "earth"
+      ]
+    },
+    {
+      "id": "dust",
+      "name": "Пыль",
+      "emoji": "🟫",
+      "recipe": [
+        "earth",
+        "air"
+      ]
+    },
+    {
+      "id": "wind",
+      "name": "Ветер",
+      "emoji": "🌬️",
+      "recipe": [
+        "air",
+        "air"
+      ]
+    },
+    {
+      "id": "cloud",
+      "name": "Облако",
+      "emoji": "☁️",
+      "recipe": [
+        "water",
+        "steam"
+      ]
+    },
+    {
+      "id": "stone",
+      "name": "Камень",
+      "emoji": "🪨",
+      "recipe": [
+        "water",
+        "sea"
+      ]
+    },
+    {
+      "id": "sand",
+      "name": "Песок",
+      "emoji": "🏖️",
+      "recipe": [
+        "water",
+        "mud"
+      ]
+    },
+    {
+      "id": "plant",
+      "name": "Растение",
+      "emoji": "🌱",
+      "recipe": [
+        "water",
+        "rain"
+      ]
+    },
+    {
+      "id": "metal",
+      "name": "Металл",
+      "emoji": "⚙️",
+      "recipe": [
+        "water",
+        "energy"
+      ]
+    },
+    {
+      "id": "glass",
+      "name": "Стекло",
+      "emoji": "🪟",
+      "recipe": [
+        "water",
+        "lava"
+      ]
+    },
+    {
+      "id": "brick",
+      "name": "Кирпич",
+      "emoji": "🧱",
+      "recipe": [
+        "water",
+        "smoke"
+      ]
+    },
+    {
+      "id": "tree",
+      "name": "Дерево",
+      "emoji": "🌳",
+      "recipe": [
+        "water",
+        "mountain"
+      ]
+    },
+    {
+      "id": "life",
+      "name": "Жизнь",
+      "emoji": "🧬",
+      "recipe": [
+        "water",
+        "dust"
+      ]
+    },
+    {
+      "id": "animal",
+      "name": "Животное",
+      "emoji": "🐾",
+      "recipe": [
+        "water",
+        "wind"
+      ]
+    },
+    {
+      "id": "fish",
+      "name": "Рыба",
+      "emoji": "🐟",
+      "recipe": [
+        "water",
+        "cloud"
+      ]
+    },
+    {
+      "id": "bird",
+      "name": "Птица",
+      "emoji": "🐦",
+      "recipe": [
+        "water",
+        "stone"
+      ]
+    },
+    {
+      "id": "insect",
+      "name": "Насекомое",
+      "emoji": "🐛",
+      "recipe": [
+        "water",
+        "sand"
+      ]
+    },
+    {
+      "id": "human",
+      "name": "Человек",
+      "emoji": "🧑",
+      "recipe": [
+        "water",
+        "plant"
+      ]
+    },
+    {
+      "id": "ash",
+      "name": "Пепел",
+      "emoji": "🌑",
+      "recipe": [
+        "water",
+        "metal"
+      ]
+    },
+    {
+      "id": "coal",
+      "name": "Уголь",
+      "emoji": "⬛",
+      "recipe": [
+        "water",
+        "glass"
+      ]
+    },
+    {
+      "id": "ice",
+      "name": "Лёд",
+      "emoji": "🧊",
+      "recipe": [
+        "water",
+        "brick"
+      ]
+    },
+    {
+      "id": "snow",
+      "name": "Снег",
+      "emoji": "❄️",
+      "recipe": [
+        "water",
+        "tree"
+      ]
+    },
+    {
+      "id": "storm",
+      "name": "Гроза",
+      "emoji": "⛈️",
+      "recipe": [
+        "water",
+        "life"
+      ]
+    },
+    {
+      "id": "lightning",
+      "name": "Молния",
+      "emoji": "⚡",
+      "recipe": [
+        "water",
+        "animal"
+      ]
+    },
+    {
+      "id": "rainbow",
+      "name": "Радуга",
+      "emoji": "🌈",
+      "recipe": [
+        "water",
+        "fish"
+      ]
+    },
+    {
+      "id": "sun",
+      "name": "Солнце",
+      "emoji": "☀️",
+      "recipe": [
+        "water",
+        "bird"
+      ]
+    },
+    {
+      "id": "moon",
+      "name": "Луна",
+      "emoji": "🌙",
+      "recipe": [
+        "water",
+        "insect"
+      ]
+    },
+    {
+      "id": "star",
+      "name": "Звезда",
+      "emoji": "⭐",
+      "recipe": [
+        "water",
+        "human"
+      ]
+    },
+    {
+      "id": "sky",
+      "name": "Небо",
+      "emoji": "🌌",
+      "recipe": [
+        "water",
+        "ash"
+      ]
+    },
+    {
+      "id": "space",
+      "name": "Космос",
+      "emoji": "🚀",
+      "recipe": [
+        "water",
+        "coal"
+      ]
+    },
+    {
+      "id": "planet",
+      "name": "Планета",
+      "emoji": "🪐",
+      "recipe": [
+        "water",
+        "ice"
+      ]
+    },
+    {
+      "id": "volcano",
+      "name": "Вулкан",
+      "emoji": "🌋",
+      "recipe": [
+        "water",
+        "snow"
+      ]
+    },
+    {
+      "id": "geyser",
+      "name": "Гейзер",
+      "emoji": "⛲",
+      "recipe": [
+        "water",
+        "storm"
+      ]
+    },
+    {
+      "id": "river",
+      "name": "Река",
+      "emoji": "🏞️",
+      "recipe": [
+        "water",
+        "lightning"
+      ]
+    },
+    {
+      "id": "lake",
+      "name": "Озеро",
+      "emoji": "🏞️",
+      "recipe": [
+        "water",
+        "rainbow"
+      ]
+    },
+    {
+      "id": "ocean",
+      "name": "Океан",
+      "emoji": "🌊",
+      "recipe": [
+        "water",
+        "sun"
+      ]
+    },
+    {
+      "id": "wave",
+      "name": "Волна",
+      "emoji": "🌊",
+      "recipe": [
+        "water",
+        "moon"
+      ]
+    },
+    {
+      "id": "beach",
+      "name": "Пляж",
+      "emoji": "🏖️",
+      "recipe": [
+        "water",
+        "star"
+      ]
+    },
+    {
+      "id": "shell",
+      "name": "Ракушка",
+      "emoji": "🐚",
+      "recipe": [
+        "water",
+        "sky"
+      ]
+    },
+    {
+      "id": "coral",
+      "name": "Коралл",
+      "emoji": "🪸",
+      "recipe": [
+        "water",
+        "space"
+      ]
+    },
+    {
+      "id": "algae",
+      "name": "Водоросли",
+      "emoji": "🌿",
+      "recipe": [
+        "water",
+        "planet"
+      ]
+    },
+    {
+      "id": "flower",
+      "name": "Цветок",
+      "emoji": "🌸",
+      "recipe": [
+        "water",
+        "volcano"
+      ]
+    },
+    {
+      "id": "seed",
+      "name": "Семя",
+      "emoji": "🌰",
+      "recipe": [
+        "water",
+        "geyser"
+      ]
+    },
+    {
+      "id": "fruit",
+      "name": "Фрукт",
+      "emoji": "🍎",
+      "recipe": [
+        "water",
+        "river"
+      ]
+    },
+    {
+      "id": "apple",
+      "name": "Яблоко",
+      "emoji": "🍎",
+      "recipe": [
+        "water",
+        "lake"
+      ]
+    },
+    {
+      "id": "forest",
+      "name": "Лес",
+      "emoji": "🌲",
+      "recipe": [
+        "water",
+        "ocean"
+      ]
+    },
+    {
+      "id": "grass",
+      "name": "Трава",
+      "emoji": "🌿",
+      "recipe": [
+        "water",
+        "wave"
+      ]
+    },
+    {
+      "id": "moss",
+      "name": "Мох",
+      "emoji": "🍀",
+      "recipe": [
+        "water",
+        "beach"
+      ]
+    },
+    {
+      "id": "mushroom",
+      "name": "Гриб",
+      "emoji": "🍄",
+      "recipe": [
+        "water",
+        "shell"
+      ]
+    },
+    {
+      "id": "log",
+      "name": "Бревно",
+      "emoji": "🪵",
+      "recipe": [
+        "water",
+        "coral"
+      ]
+    },
+    {
+      "id": "paper",
+      "name": "Бумага",
+      "emoji": "📄",
+      "recipe": [
+        "water",
+        "algae"
+      ]
+    },
+    {
+      "id": "book",
+      "name": "Книга",
+      "emoji": "📖",
+      "recipe": [
+        "water",
+        "flower"
+      ]
+    },
+    {
+      "id": "pen",
+      "name": "Ручка",
+      "emoji": "🖊️",
+      "recipe": [
+        "water",
+        "seed"
+      ]
+    },
+    {
+      "id": "ink",
+      "name": "Чернила",
+      "emoji": "🖋️",
+      "recipe": [
+        "water",
+        "fruit"
+      ]
+    },
+    {
+      "id": "paint",
+      "name": "Краска",
+      "emoji": "🎨",
+      "recipe": [
+        "water",
+        "apple"
+      ]
+    },
+    {
+      "id": "cloth",
+      "name": "Ткань",
+      "emoji": "🧵",
+      "recipe": [
+        "water",
+        "forest"
+      ]
+    },
+    {
+      "id": "thread",
+      "name": "Нить",
+      "emoji": "🧵",
+      "recipe": [
+        "water",
+        "grass"
+      ]
+    },
+    {
+      "id": "rope",
+      "name": "Канат",
+      "emoji": "🪢",
+      "recipe": [
+        "water",
+        "moss"
+      ]
+    },
+    {
+      "id": "basket",
+      "name": "Корзина",
+      "emoji": "🧺",
+      "recipe": [
+        "water",
+        "mushroom"
+      ]
+    },
+    {
+      "id": "house",
+      "name": "Дом",
+      "emoji": "🏠",
+      "recipe": [
+        "water",
+        "log"
+      ]
+    },
+    {
+      "id": "wall",
+      "name": "Стена",
+      "emoji": "🧱",
+      "recipe": [
+        "water",
+        "paper"
+      ]
+    },
+    {
+      "id": "roof",
+      "name": "Крыша",
+      "emoji": "🏠",
+      "recipe": [
+        "water",
+        "book"
+      ]
+    },
+    {
+      "id": "door",
+      "name": "Дверь",
+      "emoji": "🚪",
+      "recipe": [
+        "water",
+        "pen"
+      ]
+    },
+    {
+      "id": "table",
+      "name": "Стол",
+      "emoji": "🪑",
+      "recipe": [
+        "water",
+        "ink"
+      ]
+    },
+    {
+      "id": "chair",
+      "name": "Стул",
+      "emoji": "🪑",
+      "recipe": [
+        "water",
+        "paint"
+      ]
+    },
+    {
+      "id": "bed",
+      "name": "Кровать",
+      "emoji": "🛏️",
+      "recipe": [
+        "water",
+        "cloth"
+      ]
+    },
+    {
+      "id": "lamp",
+      "name": "Лампа",
+      "emoji": "💡",
+      "recipe": [
+        "water",
+        "thread"
+      ]
+    },
+    {
+      "id": "machine",
+      "name": "Машина",
+      "emoji": "⚙️",
+      "recipe": [
+        "water",
+        "rope"
+      ]
+    },
+    {
+      "id": "wheel",
+      "name": "Колесо",
+      "emoji": "🛞",
+      "recipe": [
+        "water",
+        "basket"
+      ]
+    },
+    {
+      "id": "engine",
+      "name": "Двигатель",
+      "emoji": "🔧",
+      "recipe": [
+        "water",
+        "house"
+      ]
+    },
+    {
+      "id": "car",
+      "name": "Автомобиль",
+      "emoji": "🚗",
+      "recipe": [
+        "water",
+        "wall"
+      ]
+    },
+    {
+      "id": "train",
+      "name": "Поезд",
+      "emoji": "🚆",
+      "recipe": [
+        "water",
+        "roof"
+      ]
+    },
+    {
+      "id": "plane",
+      "name": "Самолёт",
+      "emoji": "✈️",
+      "recipe": [
+        "water",
+        "door"
+      ]
+    },
+    {
+      "id": "ship",
+      "name": "Корабль",
+      "emoji": "🚢",
+      "recipe": [
+        "water",
+        "table"
+      ]
+    },
+    {
+      "id": "bicycle",
+      "name": "Велосипед",
+      "emoji": "🚲",
+      "recipe": [
+        "water",
+        "chair"
+      ]
+    },
+    {
+      "id": "road",
+      "name": "Дорога",
+      "emoji": "🛣️",
+      "recipe": [
+        "water",
+        "bed"
+      ]
+    },
+    {
+      "id": "bridge",
+      "name": "Мост",
+      "emoji": "🌉",
+      "recipe": [
+        "water",
+        "lamp"
+      ]
+    },
+    {
+      "id": "city",
+      "name": "Город",
+      "emoji": "🏙️",
+      "recipe": [
+        "water",
+        "machine"
+      ]
+    },
+    {
+      "id": "village",
+      "name": "Деревня",
+      "emoji": "🏘️",
+      "recipe": [
+        "water",
+        "wheel"
+      ]
+    },
+    {
+      "id": "farm",
+      "name": "Ферма",
+      "emoji": "🚜",
+      "recipe": [
+        "water",
+        "engine"
+      ]
+    },
+    {
+      "id": "field",
+      "name": "Поле",
+      "emoji": "🌾",
+      "recipe": [
+        "water",
+        "car"
+      ]
+    },
+    {
+      "id": "wheat",
+      "name": "Пшеница",
+      "emoji": "🌾",
+      "recipe": [
+        "water",
+        "train"
+      ]
+    },
+    {
+      "id": "bread",
+      "name": "Хлеб",
+      "emoji": "🍞",
+      "recipe": [
+        "water",
+        "plane"
+      ]
+    },
+    {
+      "id": "food",
+      "name": "Еда",
+      "emoji": "🍲",
+      "recipe": [
+        "water",
+        "ship"
+      ]
+    },
+    {
+      "id": "soup",
+      "name": "Суп",
+      "emoji": "🍲",
+      "recipe": [
+        "water",
+        "bicycle"
+      ]
+    },
+    {
+      "id": "salt",
+      "name": "Соль",
+      "emoji": "🧂",
+      "recipe": [
+        "water",
+        "road"
+      ]
+    },
+    {
+      "id": "sugar",
+      "name": "Сахар",
+      "emoji": "🍬",
+      "recipe": [
+        "water",
+        "bridge"
+      ]
+    },
+    {
+      "id": "spice",
+      "name": "Пряность",
+      "emoji": "🌶️",
+      "recipe": [
+        "water",
+        "city"
+      ]
+    },
+    {
+      "id": "drink",
+      "name": "Напиток",
+      "emoji": "🥤",
+      "recipe": [
+        "water",
+        "village"
+      ]
+    },
+    {
+      "id": "tea",
+      "name": "Чай",
+      "emoji": "🍵",
+      "recipe": [
+        "water",
+        "farm"
+      ]
+    }
+  ]
+}
