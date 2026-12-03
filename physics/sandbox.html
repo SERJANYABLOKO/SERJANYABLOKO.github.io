@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Песочница — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=11" />
+<link rel="stylesheet" href="assets/style.css?v=12" />
 <style>
 .sandbox-grid{display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start}
 .canvas-wrap{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
@@ -35,11 +35,27 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid 
 .win-overlay.show{display:flex}
 .win-overlay b{font-size:1.2rem;display:block;margin-bottom:6px}
 .win-overlay button{margin-top:12px}
+.game-shell{display:flex;flex-direction:column;gap:9px;max-width:1100px;margin:0 auto}
+.game-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.mission-card.compact{flex:1;min-width:240px;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;align-items:center;gap:3px 10px;padding:9px 12px;margin:0}
+.mission-card.compact .badge{grid-row:1/3}
+.mission-card.compact b{font-size:.9rem}
+.mission-card.compact #missionDesc{font-size:.74rem;color:var(--muted)}
+.mission-card.compact .progress-line{grid-column:2/4;height:4px}
+.game-shell canvas{max-height:calc(100vh - 340px);min-height:260px;object-fit:contain;align-self:center}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px 10px}
+.tool-slider{display:flex;align-items:center;gap:6px;font-size:.75rem;font-weight:700;color:var(--muted)}
+.tool-slider input{width:92px;accent-color:var(--primary)}
+.tool-slider span{min-width:28px;color:var(--text);font-family:ui-monospace,monospace}
+.inventory-bar{display:flex;gap:7px;flex-wrap:wrap;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px}
+.inventory-bar .inv-item{width:74px;padding:6px 4px;font-size:.7rem}
+.inventory-bar .inv-item .em{font-size:1.2rem}
+.game-foot{display:flex;justify-content:space-between;gap:10px;font-size:.74rem;color:var(--muted)}
 @media(max-width:900px){.sandbox-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<script src="assets/common.js?v=11"></script>
+<script src="assets/common.js?v=12"></script>
 <script>mountHeader('sandbox.html');</script>
 
 <main class="container">
@@ -74,34 +90,37 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid 
 
   <!-- РЕЖИМ 2 -->
   <div class="mode-panel" id="panel-free" style="display:none">
-    <div class="sandbox-grid">
-      <div class="canvas-wrap">
-        <div class="game-hud"><span class="hud-pill" id="hudMission">Миссия 1/4</span><span class="hud-pill" id="hudScore">⭐ 0</span></div>
-        <canvas id="freeCanvas" width="720" height="620"></canvas>
-        <div class="win-overlay" id="winOverlay"><div><b id="winTitle">Миссия выполнена!</b><span id="winReward">+25 ⭐</span><br><button class="btn small" id="nextMissionBtn">Следующая миссия →</button></div></div>
-        <div class="lab-msg" id="freeMsg">Перетащите предмет из инвентаря на поле.</div>
+    <div class="game-shell">
+      <div class="game-top">
+        <div class="mission-card compact panel">
+          <span class="badge" id="missionNum">МИССИЯ 1</span>
+          <b id="missionTitle">Точный бросок</b>
+          <span id="missionDesc">Попадите мячом в корзину трижды.</span>
+          <div class="progress-line"><i id="missionProgress" style="width:0%"></i></div>
+        </div>
+        <span class="hud-pill" id="hudMission">Миссия 1/4</span>
+        <span class="hud-pill" id="hudScore">⭐ 0</span>
+        <button class="btn small" id="missionStart">Начать</button>
+        <button class="btn ghost small" id="missionFree">Свободно</button>
       </div>
-      <aside>
-      <section class="panel mission-card">
-        <span class="badge" id="missionNum">МИССИЯ 1</span>
-        <h2 id="missionTitle">Попади в цель</h2>
-        <p id="missionDesc">Перетащите мяч и бросьте его в корзину справа.</p>
-        <div class="progress-line"><i id="missionProgress" style="width:0%"></i></div>
-        <div class="type-actions" style="margin-top:12px"><button class="btn small" id="missionStart">Начать миссию</button><button class="btn ghost small" id="missionFree">Свободная игра</button></div>
-      </section>
-      <section class="panel">
-        <h2>Инвентарь <span class="badge">∞</span></h2>
-        <div class="hint" style="color:var(--muted);font-size:.8rem;margin-bottom:12px">Перетаскивайте предметы — они падают, сталкиваются и реагируют друг на друга.</div>
-        <div class="slider-row"><label>Гравитация (<span id="freeGravVal">9.8</span> м/с²)<input id="freeGrav" type="range" min="-5" max="20" step="0.1" value="9.8" /></label></div>
-        <div class="slider-row"><label>Ветер (<span id="windVal">0</span>)<input id="wind" type="range" min="-20" max="20" value="0" /></label></div>
-        <div class="type-actions" style="margin-bottom:12px"><button class="btn light small" id="zeroG">Невесомость</button><button class="btn ghost small" id="earthG">Земля</button></div>
-        <div class="type-actions" style="margin-bottom:12px"><button class="btn small" id="boomBtn">Взрыв 💥</button><button class="btn ghost small" id="rainBtn">Дождь 🌧️</button><button class="btn ghost small" id="pauseBtn">Пауза</button></div>
-        <div class="inventory" id="inventory"></div>
-        <div class="type-actions" style="margin-top:14px"><button class="btn ghost small" id="clearFree">Очистить поле</button><button class="btn light small" id="dropAttached">Отпустить всё</button></div>
-        <div class="counter" id="freeCounter" style="margin-top:12px">Предметов: 0</div>
-        <div class="item-info" id="itemInfo">Кликните по предмету, чтобы добавить его, или перетащите на поле.</div>
-      </section>
-      </aside>
+      <div class="canvas-wrap">
+        <canvas id="freeCanvas" width="720" height="620"></canvas>
+        <div class="win-overlay" id="winOverlay"><div><b id="winTitle">Миссия выполнена!</b><span id="winReward">+40 ⭐</span><br><button class="btn small" id="nextMissionBtn">Следующая миссия →</button></div></div>
+        <div class="lab-msg" id="freeMsg">Перетащите предмет на поле или нажмите на него внизу.</div>
+      </div>
+      <div class="toolbar">
+        <label class="tool-slider">Гравитация <input id="freeGrav" type="range" min="-5" max="20" step="0.1" value="9.8" /> <span id="freeGravVal">9.8</span></label>
+        <label class="tool-slider">Ветер <input id="wind" type="range" min="-20" max="20" value="0" /> <span id="windVal">0</span></label>
+        <button class="btn light small" id="zeroG">Невесомость</button>
+        <button class="btn ghost small" id="earthG">Земля</button>
+        <button class="btn small" id="boomBtn">Взрыв 💥</button>
+        <button class="btn ghost small" id="rainBtn">Дождь 🌧️</button>
+        <button class="btn ghost small" id="pauseBtn">Пауза</button>
+        <button class="btn ghost small" id="dropAttached">Отпустить</button>
+        <button class="btn ghost small" id="clearFree">Очистить</button>
+      </div>
+      <div class="inventory-bar" id="inventory"></div>
+      <div class="game-foot"><span id="freeCounter">Предметов: 0</span><span id="itemInfo">Нажмите на предмет, чтобы добавить его.</span></div>
     </div>
   </div>
 
@@ -232,20 +251,25 @@ const FREE_GROUND = 560;
 let bodies = [], dragging = null, dragLast = null, freeG = 9.8, freeRaf = null, paintingWater = false;
 let wind = 0, paused = false, blast = 0;
 let missionIndex = 0, missionActive = false, missionDone = false, sessionScore = 0;
+let missionHits = 0, missionHold = 0;
 let target = null, confetti = [], fireTotal = 0;
 const MISSIONS = [
-  { title:'Попади в цель', desc:'Перетащите мяч и бросьте его в корзину справа. Управляйте силой броска движением мыши.', reward:25,
-    setup(){ bodies=[]; target={x:610,y:520}; spawn('ball',120,110); },
-    check(){ return bodies.some(b => b.type==='ball' && b.x>565 && b.x<655 && b.y>465 && b.y<555); } },
-  { title:'Потуши пожар', desc:'Три очага огня. Залейте их водой или поднесите огнетушитель.', reward:30,
-    setup(){ bodies=[]; target=null; fireTotal=3; [250,400,550].forEach(x=>spawn('fire',x,540)); },
-    check(){ return fireTotal>0 && !bodies.some(b=>b.type==='fire'); } },
-  { title:'Подними груз', desc:'Возьмите магнит и поднимите груз выше облаков — перетащите магнит вверх.', reward:40,
-    setup(){ bodies=[]; target=null; spawn('load',360,520); },
-    check(){ return bodies.some(b=>b.type==='load' && b.y<200); } },
-  { title:'Магнитная сила', desc:'Притяните магнитом три предмета одновременно и удержите их.', reward:50,
-    setup(){ bodies=[]; target=null; spawn('magnet',360,300); ['brick','iron','ball'].forEach((t,n)=>spawn(t,280+n*80,420)); },
-    check(){ return bodies.filter(b=>b.attached && !b.magnetic).length>=3; } }
+  { title:'Точный бросок', desc:'Попади мячом в корзину 3 раза. После каждого попадания она смещается.', reward:40,
+    setup(){ bodies=[]; target={x:600,y:520}; spawn('ball',120,110); },
+    check(){ return false; },
+    progress(){ return [missionHits,3]; } },
+  { title:'Потуши пожар', desc:'Четыре очага огня — залей их водой или поднеси огнетушитель.', reward:55,
+    setup(){ bodies=[]; target=null; fireTotal=4; [180,300,430,560].forEach(x=>spawn('fire',x,540)); },
+    check(){ return fireTotal>0 && !bodies.some(b=>b.type==='fire'); },
+    progress(){ return [fireTotal-bodies.filter(b=>b.type==='fire').length,4]; } },
+  { title:'Взлёт груза', desc:'Подними груз магнитом выше облаков и удержи его там 3 секунды.', reward:70,
+    setup(){ bodies=[]; target=null; spawn('magnet',360,380); spawn('load',360,520); },
+    check(){ return false; },
+    progress(){ return [Math.min(3,missionHold),3]; } },
+  { title:'Магнитный мастер', desc:'Удержи на магните 4 предмета одновременно — один из них кирпич.', reward:90,
+    setup(){ bodies=[]; target=null; spawn('magnet',360,300); ['brick','iron','ball','spring'].forEach((t,n)=>spawn(t,220+n*95,430)); },
+    check(){ const held=bodies.filter(b=>b.attached&&!b.magnetic); return held.length>=4 && held.some(b=>b.type==='brick'); },
+    progress(){ return [Math.min(4,bodies.filter(b=>b.attached&&!b.magnetic).length),4]; } }
 ];
 function updateHud(){
   document.getElementById('hudMission').textContent = missionActive ? 'Миссия '+(missionIndex+1)+'/4' : 'Свободная игра';
@@ -256,7 +280,7 @@ function updateHud(){
 }
 function startMission(n){
   missionIndex=n; missionActive=true; missionDone=false;
-  target=null; confetti=[]; fireTotal=0;
+  target=null; confetti=[]; fireTotal=0; missionHits=0; missionHold=0;
   MISSIONS[n].setup();
   document.getElementById('winOverlay').classList.remove('show');
   document.getElementById('missionProgress').style.width='0%';
@@ -346,7 +370,25 @@ function stepFree(){
     }
   });
   bodies = bodies.filter(b => !b.dead);
-  if (missionActive && !missionDone && MISSIONS[missionIndex].check()) winMission();
+  if (missionActive && !missionDone){
+    if (missionIndex === 0 && target){
+      const ball = bodies.find(b => b.type==='ball' && b.x>target.x-45 && b.x<target.x+45 && b.y>target.y-45 && b.y<target.y+40);
+      if (ball){
+        missionHits++;
+        ball.x=120; ball.y=110; ball.vx=0; ball.vy=0;
+        target.x=440+Math.random()*220;
+        document.getElementById('freeMsg').textContent='Попадание! '+missionHits+' из 3. Корзина сместилась.';
+        if (missionHits >= 3) winMission();
+      }
+    }
+    if (missionIndex === 2){
+      missionHold = bodies.some(b=>b.type==='load' && b.y<170) ? missionHold+dt : 0;
+      if (missionHold >= 3) winMission();
+    }
+    if (MISSIONS[missionIndex].check()) winMission();
+    const pr = MISSIONS[missionIndex].progress();
+    document.getElementById('missionProgress').style.width = Math.min(100,Math.round(pr[0]/pr[1]*100))+'%';
+  }
   confetti.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=0.12; p.life-=0.012; });
   confetti = confetti.filter(p => p.life > 0);
   drawFree();
