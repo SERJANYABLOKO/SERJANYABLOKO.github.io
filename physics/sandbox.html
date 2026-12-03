@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Песочница — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=7" />
+<link rel="stylesheet" href="assets/style.css?v=8" />
 <style>
 .sandbox-grid{display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start}
 .canvas-wrap{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
@@ -28,7 +28,7 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid 
 </style>
 </head>
 <body>
-<script src="assets/common.js?v=7"></script>
+<script src="assets/common.js?v=8"></script>
 <script>mountHeader('sandbox.html');</script>
 
 <main class="container">
@@ -64,14 +64,14 @@ canvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid 
   <!-- РЕЖИМ 2 -->
   <div class="mode-panel" id="panel-free" style="display:none">
     <div class="sandbox-grid">
-      <div class="canvas-wrap"><canvas id="freeCanvas" width="720" height="420"></canvas><div class="lab-msg" id="freeMsg">Перетащите предмет из инвентаря на поле.</div></div>
+      <div class="canvas-wrap"><canvas id="freeCanvas" width="720" height="620"></canvas><div class="lab-msg" id="freeMsg">Перетащите предмет из инвентаря на поле.</div></div>
       <aside class="panel">
         <h2>Инвентарь <span class="badge">∞</span></h2>
         <div class="hint" style="color:var(--muted);font-size:.8rem;margin-bottom:12px">Перетаскивайте предметы — они падают, сталкиваются и реагируют друг на друга.</div>
         <div class="slider-row"><label>Гравитация (<span id="freeGravVal">9.8</span> м/с²)<input id="freeGrav" type="range" min="-5" max="20" step="0.1" value="9.8" /></label></div>
         <div class="type-actions" style="margin-bottom:12px"><button class="btn light small" id="zeroG">Невесомость</button><button class="btn ghost small" id="earthG">Земля</button></div>
         <div class="inventory" id="inventory"></div>
-        <div class="type-actions" style="margin-top:14px"><button class="btn ghost small" id="clearFree">Очистить поле</button></div>
+        <div class="type-actions" style="margin-top:14px"><button class="btn ghost small" id="clearFree">Очистить поле</button><button class="btn light small" id="dropAttached">Отпустить всё</button></div>
         <div class="item-info" id="itemInfo">Наведите на предмет, чтобы узнать, что он делает.</div>
       </aside>
     </div>
@@ -200,7 +200,7 @@ const ITEMS = [
 ];
 const freeCanvas = document.getElementById('freeCanvas');
 const fctx = freeCanvas.getContext('2d');
-const FREE_GROUND = 384;
+const FREE_GROUND = 560;
 let bodies = [], dragging = null, dragLast = null, freeG = 9.8, freeRaf = null, paintingWater = false;
 function spawn(type,x,y){
   const it = ITEMS.find(i => i.id === type); if (!it) return;
@@ -248,7 +248,7 @@ function stepFree(){
     }
     if (b.x < b.r){ b.x=b.r; b.vx*=-0.5; }
     if (b.x > 720-b.r){ b.x=720-b.r; b.vx*=-0.5; }
-    if (b.y < -200 || b.y > 460) b.dead = true;
+    if (b.y < -200 || b.y > 660) b.dead = true;
   });
   const solids = bodies.filter(b => b.mat !== 'liquid');
   for (let a=0;a<solids.length;a++) for (let c=a+1;c<solids.length;c++){
@@ -273,35 +273,29 @@ function stepFree(){
 }
 function drawFree(){
   const dark = document.documentElement.dataset.theme === 'dark';
-  const bg = fctx.createLinearGradient(0,0,0,420);
-  bg.addColorStop(0, dark ? '#111827' : '#e0f2fe'); bg.addColorStop(1, dark ? '#0b1220' : '#f8fbff');
-  fctx.fillStyle = bg; fctx.fillRect(0,0,720,420);
+  const bg = fctx.createLinearGradient(0,0,0,620);
+  bg.addColorStop(0, dark ? '#0c4a6e' : '#7dd3fc');
+  bg.addColorStop(0.7, dark ? '#0f2740' : '#bae6fd');
+  bg.addColorStop(1, dark ? '#0f172a' : '#e0f2fe');
+  fctx.fillStyle = bg; fctx.fillRect(0,0,720,620);
+  // облака
+  fctx.fillStyle = dark ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.55)';
+  [[130,90,46],[210,105,34],[540,130,42],[610,145,30]].forEach(c=>{
+    fctx.beginPath();fctx.ellipse(c[0],c[1],c[2],c[2]*0.45,0,0,Math.PI*2);fctx.fill();
+  });
   fctx.strokeStyle = dark ? 'rgba(255,255,255,.05)' : 'rgba(14,165,233,.10)'; fctx.lineWidth=1;
   for(let x=0;x<720;x+=40){fctx.beginPath();fctx.moveTo(x,0);fctx.lineTo(x,420);fctx.stroke();}
-  for(let y=0;y<420;y+=40){fctx.beginPath();fctx.moveTo(0,y);fctx.lineTo(720,y);fctx.stroke();}
-  const ground = fctx.createLinearGradient(0,FREE_GROUND,0,420);
+  for(let y=0;y<620;y+=40){fctx.beginPath();fctx.moveTo(0,y);fctx.lineTo(720,y);fctx.stroke();}
+  const ground = fctx.createLinearGradient(0,FREE_GROUND,0,620);
   ground.addColorStop(0, dark ? '#475569' : '#cbd5e1'); ground.addColorStop(1, dark ? '#1e293b' : '#94a3b8');
-  fctx.fillStyle = ground; fctx.fillRect(0,FREE_GROUND,720,420-FREE_GROUND);
+  fctx.fillStyle = ground; fctx.fillRect(0,FREE_GROUND,720,620-FREE_GROUND);
   fctx.strokeStyle = dark ? '#64748b' : '#64748b'; fctx.lineWidth=3;
   fctx.beginPath();fctx.moveTo(0,FREE_GROUND);fctx.lineTo(720,FREE_GROUND);fctx.stroke();
-  const mt = performance.now()/1000;
   bodies.filter(b=>b.magnetic).forEach(m=>{
-    const glow=fctx.createRadialGradient(m.x,m.y,5,m.x,m.y,155);
-    glow.addColorStop(0,'rgba(139,92,246,.20)'); glow.addColorStop(1,'rgba(139,92,246,0)');
-    fctx.fillStyle=glow; fctx.beginPath(); fctx.arc(m.x,m.y,155,0,Math.PI*2); fctx.fill();
-    fctx.setLineDash([6,9]); fctx.strokeStyle='rgba(167,139,250,.38)';
-    [60,110,160].forEach((rr,i)=>{
-      fctx.lineWidth = i === 0 ? 2 : 1;
-      fctx.beginPath();fctx.arc(m.x,m.y,rr+Math.sin(mt*2+i)*4,0,Math.PI*2);fctx.stroke();
-    });
-    fctx.setLineDash([]);
-    for(let k=0;k<6;k++){
-      const a=mt*1.2+k*Math.PI/3, rad=110+Math.sin(mt*2+k)*16;
-      fctx.fillStyle='rgba(167,139,250,.75)';
-      fctx.beginPath();fctx.arc(m.x+Math.cos(a)*rad,m.y+Math.sin(a)*rad,3,0,Math.PI*2);fctx.fill();
-    }
+    fctx.strokeStyle='rgba(139,92,246,.18)'; fctx.lineWidth=2;
+    [55,110,165].forEach(r=>{fctx.beginPath();fctx.arc(m.x,m.y,r,0,Math.PI*2);fctx.stroke();});
     bodies.filter(b=>b.attached && !b.magnetic).forEach(b=>{
-      fctx.strokeStyle='rgba(167,139,250,.55)';fctx.setLineDash([4,4]);fctx.lineWidth=2;
+      fctx.strokeStyle='rgba(139,92,246,.35)';fctx.setLineDash([4,4]);fctx.lineWidth=2;
       fctx.beginPath();fctx.moveTo(m.x,m.y);fctx.lineTo(b.x,b.y);fctx.stroke();fctx.setLineDash([]);
     });
   });
@@ -348,19 +342,11 @@ function drawFree(){
         fctx.strokeStyle='#475569';fctx.lineWidth=4;fctx.beginPath();fctx.moveTo(r*0.4,-r*0.8);fctx.lineTo(r*0.9,-r*0.9);fctx.stroke();
         fctx.fillStyle='#fff';fctx.font='bold 11px sans-serif';fctx.textAlign='center';fctx.fillText('🧯',0,4);
         break;
-      case 'magnet': {
-        fctx.shadowColor='rgba(139,92,246,.9)'; fctx.shadowBlur=18+Math.sin(mt*3)*6;
-        const grad=fctx.createLinearGradient(-r,-r,r,r);
-        grad.addColorStop(0,'#ef4444'); grad.addColorStop(.5,'#a855f7'); grad.addColorStop(1,'#3b82f6');
-        fctx.strokeStyle=grad; fctx.lineWidth=12; fctx.lineCap='round';
+      case 'magnet':
+        fctx.strokeStyle=b.color;fctx.lineWidth=11;fctx.lineCap='round';
         fctx.beginPath();fctx.arc(0,0,r*0.78,Math.PI*0.2,Math.PI*1.8);fctx.stroke();
-        fctx.shadowBlur=0;
-        fctx.fillStyle='#ef4444'; fctx.fillRect(-r*1.1,-r*0.9,13,12);
-        fctx.fillStyle='#3b82f6'; fctx.fillRect(r*0.72,-r*0.9,13,12);
-        fctx.fillStyle='#fff'; fctx.font='bold 11px sans-serif'; fctx.textAlign='center';
-        fctx.fillText('N',-r*0.95,-r*1.0); fctx.fillText('S',r*0.95,-r*1.0);
+        fctx.fillStyle='#ef4444';fctx.fillRect(-r*1.05,-r*0.85,12,12);fctx.fillRect(r*0.72,-r*0.85,12,12);
         break;
-      }
       case 'iron': {
         fctx.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,rad=k%2?r:r*1.05;const px=Math.cos(a)*rad,py=Math.sin(a)*rad;k?fctx.lineTo(px,py):fctx.moveTo(px,py);}fctx.closePath();fctx.fill();fctx.stroke();
         fctx.fillStyle=b.color;fctx.beginPath();fctx.arc(0,0,r*0.35,0,Math.PI*2);fctx.fill();
@@ -407,12 +393,12 @@ freeCanvas.ondrop = e => {
   e.preventDefault();
   const r = freeCanvas.getBoundingClientRect(), type = e.dataTransfer.getData('text/plain');
   if (!type) return;
-  spawn(type,(e.clientX-r.left)*720/r.width,(e.clientY-r.top)*420/r.height);
+  spawn(type,(e.clientX-r.left)*720/r.width,(e.clientY-r.top)*620/r.height);
   document.getElementById('freeMsg').textContent = type === 'water' ? 'Вода растекается по полу.' : 'Предмет падает и взаимодействует с другими.';
 };
 function pointerPos(e){
   const r = freeCanvas.getBoundingClientRect();
-  return {x:(e.clientX-r.left)*720/r.width, y:(e.clientY-r.top)*420/r.height};
+  return {x:(e.clientX-r.left)*720/r.width, y:(e.clientY-r.top)*620/r.height};
 }
 freeCanvas.onpointerdown = e => {
   const p = pointerPos(e);
@@ -456,17 +442,17 @@ freeCanvas.onpointermove = e => {
   } else if (paintingWater) spawn('water',p.x,p.y);
 };
 freeCanvas.onpointerup = () => {
-  let th = {vx:0,vy:0};
-  if (dragging && dragging._throw){ th=dragging._throw; dragging.vx=th.vx; dragging.vy=th.vy; delete dragging._throw; }
-  if (dragging && dragging.magnetic){
-    bodies.filter(b=>b.attached).forEach(b=>{
-      b.heldByMagnet=false;
-      b.vx=Math.max(-8,Math.min(8,th.vx*0.7));
-      b.vy=Math.max(-8,Math.min(8,th.vy*0.7));
-      b.attached=null;
-    });
-  }
+  if (dragging && dragging._throw){ dragging.vx=dragging._throw.vx; dragging.vy=dragging._throw.vy; delete dragging._throw; }
   dragging=null; dragLast=null; paintingWater=false;
+};
+document.getElementById('dropAttached').onclick = () => {
+  bodies.forEach(b=>{
+    if (b.attached){
+      b.heldByMagnet=false; b.attached=null;
+      b.vx=(Math.random()-.5)*2; b.vy=0;
+    }
+  });
+  document.getElementById('freeMsg').textContent='Предметы отпущены — теперь они падают.';
 };
 document.getElementById('clearFree').onclick = () => { bodies=[]; drawFree(); document.getElementById('freeMsg').textContent='Поле очищено.'; };
 document.getElementById('freeGrav').oninput = e => { freeG=Number(e.target.value); document.getElementById('freeGravVal').textContent=freeG.toFixed(1); };
