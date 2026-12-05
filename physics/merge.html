@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Merge 100 — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=17" />
+<link rel="stylesheet" href="assets/style.css?v=19" />
 <style>
 .merge-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .stat-pills{display:flex;gap:8px;flex-wrap:wrap}
@@ -39,7 +39,7 @@
 </style>
 </head>
 <body>
-<script src="assets/common.js?v=17"></script>
+<script src="assets/common.js?v=19"></script>
 <script>mountHeader('merge.html');</script>
 
 <main class="container">
@@ -154,7 +154,7 @@ document.getElementById('resetMerge').onclick=()=>{
   document.getElementById('foundBanner').classList.remove('show');
   log.textContent='Прогресс сброшен. Начните заново!';
 };
-apiGet('data/elements.json?v=17').then(data=>{
+apiGet('data/elements.json?v=19').then(data=>{
   elements=data.elements;
   const p=getProgress();
   found=Array.isArray(p[KEY]) ? p[KEY] : ['water','fire','earth','air'];
