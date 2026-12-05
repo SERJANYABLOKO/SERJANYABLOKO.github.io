@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Игры — Serjant Lab</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css?v=20" />
+<style>
+.game-grid{display:grid;grid-template-columns:1fr 260px;gap:18px;align-items:start}
+.canvas-wrap{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:12px;box-shadow:var(--shadow);position:relative}
+canvas{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--border)}
+.hud{position:absolute;top:24px;left:24px;right:24px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.hud span{background:rgba(255,255,255,.88);color:#0f2740;border-radius:999px;padding:6px 12px;font-size:.78rem;font-weight:800}
+[data-theme="dark"] .hud span{background:rgba(15,23,42,.82);color:#e2e8f0}
+.slider-row{margin-bottom:13px}
+.slider-row label{display:flex;justify-content:space-between;font-size:.82rem;font-weight:700;margin-bottom:4px}
+.slider-row input{width:100%;accent-color:var(--primary)}
+select.select{width:100%}
+.check-line{display:flex;gap:8px;font-size:.8rem;color:var(--muted);margin-bottom:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.stats div{background:var(--soft);border-radius:10px;padding:9px;font-size:.76rem;color:var(--muted)}
+.stats b{display:block;color:var(--text);font-family:ui-monospace,monospace;font-size:.9rem}
+.msg{min-height:34px;color:var(--green);font-weight:700;font-size:.83rem;margin-top:10px}
+.found-banner{background:linear-gradient(135deg,#0ea5e9,#22c55e);color:#fff;border-radius:14px;padding:14px 18px;margin-bottom:14px;display:none}
+.found-banner.show{display:block;animation:pop .4s}
+@keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1)}}
+.merge-station{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px}
+.slot{min-height:100px;border:2px dashed var(--border);border-radius:12px;display:grid;place-items:center;cursor:pointer;background:var(--bg);font-size:.8rem;color:var(--muted)}
+.slot.filled{border-style:solid;border-color:var(--primary);background:var(--soft)}
+.slot .em{font-size:2.2rem}.slot .nm{font-size:.8rem;font-weight:700;text-align:center}
+.merge-arrow{font-size:1.5rem;font-weight:800;color:var(--primary)}
+.merge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.el-card{border:1px solid var(--border);background:var(--card);border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;min-height:84px}
+.el-card:hover{border-color:var(--primary)}
+.el-card .em{font-size:1.7rem;display:block}.el-card .nm{font-size:.7rem;font-weight:700;display:block;margin-top:4px}
+.el-card.locked{opacity:.55;cursor:default}.el-card.locked .em{filter:blur(6px)}
+.el-card.new{border-color:var(--green);animation:pop .5s}
+.merge-log{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 14px;font-size:.8rem;color:var(--muted);margin-top:12px}
+.merge-log b{color:var(--text)}
+.fail{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(max-width:620px){.merge-station{grid-template-columns:1fr}.merge-arrow{transform:rotate(90deg)}}
+@media(max-width:860px){.game-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<script src="assets/common.js?v=20"></script>
+<script>mountHeader('games.html');</script>
+
+<main class="container">
+  <div class="page-head"><h1>Игры по физике</h1><p class="lead">Две категории: метание шара и изучение кипения. Выберите нужную вкладку ниже.</p></div>
+
+  <div class="tabs" id="gameTabs">
+    <button class="tab active" data-mode="merge">Merge 100</button>
+    <button class="tab" data-mode="launch">Метание шара</button>
+    <button class="tab" data-mode="heat">Кипение</button>
+  </div>
+
+  <!-- MERGE 100 -->
+  <div id="panel-merge" style="display:none">
+    <div class="merge-head" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <h2 style="font-size:1.1rem">Соединяйте элементы и открывайте все 100 — рецепты скрыты до открытия.</h2>
+      <div class="stat-pills"><span class="hud-pill" id="foundCount">Открыто: 4 / 100</span><span class="hud-pill">⭐ <span data-star-balance>0</span></span></div>
+    </div>
+    <div class="found-banner" id="foundBanner"></div>
+    <div class="merge-station">
+      <div class="slot" id="slotA" data-slot="0">Первый элемент</div>
+      <div class="merge-arrow">+</div>
+      <div class="slot" id="slotB" data-slot="1">Второй элемент</div>
+    </div>
+    <div class="type-actions" style="justify-content:center;margin-bottom:14px">
+      <button class="btn small" id="mergeBtn">Слить →</button>
+      <button class="btn ghost small" id="clearSlots">Очистить</button>
+      <button class="btn light small" id="hintBtn">Подсказка · 10 ⭐</button>
+    </div>
+    <div class="counter" id="invCounter" style="margin-bottom:8px"></div>
+    <div class="merge-grid" id="mergeGrid"></div>
+    <div class="merge-log" id="mergeLog">Нажмите на два элемента выше, затем «Слить».</div>
+    <div class="type-actions" style="margin-top:12px"><button class="btn ghost small" id="resetMerge">Сбросить прогресс</button></div>
+  </div>
+
+  <!-- МЕТАНИЕ ШАРА -->
+  <div id="panel-launch">
+    <div class="game-grid">
+      <div class="canvas-wrap">
+        <div class="hud"><span id="hudHits">Попадания: 0 / 3</span><span>⭐ <span data-star-balance>0</span></span></div>
+        <canvas id="cvLaunch" width="720" height="420"></canvas>
+        <div class="msg" id="lMsg">Нажмите «Запустить» — мяч полетит по траектории.</div>
+      </div>
+      <aside class="panel">
+        <h2>Настройки броска</h2>
+        <div class="slider-row"><label>Угол (<span id="angleV">45</span>°)<input id="angle" type="range" min="5" max="85" value="45" /></label></div>
+        <div class="slider-row"><label>Скорость (<span id="speedV">20</span> м/с)<input id="speed" type="range" min="5" max="40" value="20" /></label></div>
+        <div class="slider-row"><label>Гравитация (<span id="gravV">9.8</span> м/с²)<input id="grav" type="range" min="1" max="20" step="0.1" value="9.8" /></label></div>
+        <label class="check-line"><input type="checkbox" id="air" /> Сопротивление воздуха</label>
+        <div class="type-actions"><button class="btn small" id="goLaunch">Запустить ▶</button><button class="btn ghost small" id="resetLaunch">Сбросить</button></div>
+        <div class="stats">
+          <div>Время<b id="sTime">0.00 с</b></div><div>Дальность<b id="sRange">0.00 м</b></div>
+          <div>Высота<b id="sHeight">0.00 м</b></div><div>Скорость<b id="sVel">0.0 м/с</b></div>
+        </div>
+        <div class="tip" style="font-size:.77rem;margin-top:14px">Дальность: D = v²·sin(2α)/g. Проверьте формулу на практике!</div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- КИПЕНИЕ -->
+  <div id="panel-heat" style="display:none">
+    <div class="game-grid">
+      <div class="canvas-wrap"><canvas id="cvHeat" width="720" height="420"></canvas><div class="msg" id="hMsg">Включите нагрев и следите за термометром.</div></div>
+      <aside class="panel">
+        <h2>Опыт</h2>
+        <div class="slider-row"><label>Вещество<select id="hSubstance"><option value="ice">Лёд</option><option value="water" selected>Вода</option><option value="iron">Металл</option><option value="air">Воздух</option></select></label></div>
+        <div class="slider-row"><label>Мощность (<span id="hPowerV">500</span> Вт)<input id="hPower" type="range" min="0" max="2000" step="50" value="500" /></label></div>
+        <div class="slider-row"><label>Масса (<span id="hMassV">1</span> кг)<input id="hMass" type="range" min="0.1" max="5" step="0.1" value="1" /></label></div>
+        <div class="type-actions"><button class="btn small" id="hGo">Нагревать ▶</button><button class="btn ghost small" id="hStop">Стоп</button></div>
+        <button class="btn light small block" id="hReset" style="margin-top:8px">Сбросить опыт</button>
+        <div class="stats">
+          <div>Температура<b id="hTemp">20.0 °C</b></div><div>Состояние<b id="hState">жидкость</b></div>
+          <div>Энергия<b id="hEnergy">0 кДж</b></div><div>Время<b id="hTime">0 с</b></div>
+        </div>
+        <div class="tip" style="font-size:.77rem;margin-top:14px">При плавлении и кипении температура держится постоянной — энергия идёт на изменение состояния.</div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<script>
+mountFooter();
+document.getElementById('gameTabs').onclick=e=>{
+  const b=e.target.closest('.tab'); if(!b)return;
+  const m=b.dataset.mode;
+  document.querySelectorAll('#gameTabs .tab').forEach(t=>t.classList.toggle('active',t===b));
+  ['merge','launch','heat'].forEach(k=>document.getElementById('panel-'+k).style.display=k===m?'block':'none');
+};
+
+/* ---------- Merge 100 ---------- */
+(function(){
+  const KEY='phys:merge';
+  const grid=document.getElementById('mergeGrid'), log=document.getElementById('mergeLog');
+  let elements=[],found=[],slots=[null,null],lastNew=null;
+  function cardHTML(el,isFound){
+    if(!isFound)return '<div class="el-card locked"><span class="em">?</span><span class="nm">???</span></div>';
+    return '<div class="el-card'+(lastNew===el.id?' new':'')+'" data-id="'+el.id+'"><span class="em">'+el.emoji+'</span><span class="nm">'+esc(el.name)+'</span></div>';
+  }
+  function renderSlots(){
+    slots.forEach((id,n)=>{
+      const slot=document.getElementById(n?'slotB':'slotA'),el=elements.find(x=>x.id===id);
+      slot.classList.toggle('filled',!!el);
+      slot.innerHTML=el?'<div><div class="em">'+el.emoji+'</div><div class="nm">'+esc(el.name)+'</div></div>':(n?'Второй элемент':'Первый элемент');
+    });
+  }
+  function render(){
+    grid.innerHTML=elements.map(el=>cardHTML(el,found.indexOf(el.id)>=0)).join('');
+    document.getElementById('foundCount').textContent='Открыто: '+found.length+' / '+elements.length;
+    document.getElementById('invCounter').textContent=found.length+' из '+elements.length+' найдено';
+    renderSlots();
+  }
+  function put(id){ slots[slots[0]===null?0:1]=id; renderSlots(); }
+  function doMerge(){
+    if(!slots[0]||!slots[1]){log.textContent='Выберите два элемента.';return;}
+    const key=[slots[0],slots[1]].sort().join('+');
+    const el=elements.find(x=>x.recipe&&[x.recipe[0],x.recipe[1]].sort().join('+')===key);
+    if(!el){
+      document.getElementById('panel-merge').classList.add('fail');
+      setTimeout(()=>document.getElementById('panel-merge').classList.remove('fail'),350);
+      log.innerHTML='<b>Ничего не получилось.</b> Попробуйте другую пару.';return;
+    }
+    if(found.indexOf(el.id)>=0){log.innerHTML='<b>Уже открыто:</b> '+el.emoji+' '+esc(el.name)+'.';return;}
+    found.push(el.id);lastNew=el.id;
+    const p=getProgress();p[KEY]=found;saveProgress(p);addStars(3);
+    const banner=document.getElementById('foundBanner');
+    banner.innerHTML='🎉 Новый элемент: '+el.emoji+' <b>'+esc(el.name)+'</b> · +3 ⭐';banner.classList.add('show');
+    log.innerHTML='<b>Открыто:</b> '+el.emoji+' '+esc(el.name)+' — '+found.length+' / '+elements.length;
+    slots=[null,null];render();
+  }
+  grid.onclick=e=>{const c=e.target.closest('.el-card[data-id]');if(c)put(c.dataset.id);};
+  document.querySelectorAll('.slot').forEach(s=>s.onclick=()=>{slots[Number(s.dataset.slot)]=null;renderSlots();});
+  document.getElementById('mergeBtn').onclick=doMerge;
+  document.getElementById('clearSlots').onclick=()=>{slots=[null,null];renderSlots();};
+  document.getElementById('hintBtn').onclick=()=>{
+    if(getStars()<10){log.textContent='Не хватает 10 ⭐.';return;}
+    const hidden=elements.filter(x=>found.indexOf(x.id)<0&&x.recipe&&x.recipe.every(r=>found.indexOf(r)>=0));
+    if(!hidden.length){log.textContent='Подсказок пока нет — открывайте элементы.';return;}
+    const el=hidden[Math.floor(Math.random()*hidden.length)];
+    spendStars(10);found.push(el.id);lastNew=el.id;
+    const p=getProgress();p[KEY]=found;saveProgress(p);
+    const banner=document.getElementById('foundBanner');
+    banner.innerHTML='💡 Подсказка открыла: '+el.emoji+' <b>'+esc(el.name)+'</b> · −10 ⭐';banner.classList.add('show');
+    log.innerHTML='<b>Открыто по подсказке:</b> '+el.emoji+' '+esc(el.name)+' — '+found.length+' / '+elements.length;
+    slots=[null,null];render();
+  };
+  document.getElementById('resetMerge').onclick=()=>{
+    if(!confirm('Сбросить все открытые элементы?'))return;
+    found=['water','fire','earth','air'];
+    const p=getProgress();p[KEY]=found;saveProgress(p);
+    slots=[null,null];lastNew=null;render();
+    document.getElementById('foundBanner').classList.remove('show');
+    log.textContent='Прогресс сброшен. Начните заново!';
+  };
+  apiGet('data/elements.json?v=20').then(data=>{
+    elements=data.elements;
+    const p=getProgress();
+    found=Array.isArray(p[KEY])?p[KEY]:['water','fire','earth','air'];
+    render();
+  }).catch(err=>{grid.innerHTML='<div class="empty">Ошибка: '+esc(err.message)+'</div>';});
+})();
+
+/* ---------- Метание шара ---------- */
+(function(){
+  const cv=document.getElementById('cvLaunch'),ctx=cv.getContext('2d');
+  const W=720,H=420,GROUND=360,SCALE=6,START=40;
+  let ball=null,trail=[],target={x:600},hits=0,raf=null,running=false,rewarded=false;
+  function newTarget(){ target.x=430+Math.random()*230; }
+  function reset(){
+    if(raf)cancelAnimationFrame(raf);
+    running=false;ball=null;trail=[];
+    ['sTime','sRange','sHeight','sVel'].forEach((id,n)=>document.getElementById(id).textContent=['0.00 с','0.00 м','0.00 м','0.0 м/с'][n]);
+    draw();
+  }
+  function launch(){
+    reset();
+    const a=Number(document.getElementById('angle').value)*Math.PI/180;
+    const v=Number(document.getElementById('speed').value);
+    ball={x:START,y:GROUND,vx:v*Math.cos(a),vy:-v*Math.sin(a),t:0};
+    running=true;document.getElementById('lMsg').textContent='Полёт…';
+    let last=performance.now();
+    const step=now=>{
+      if(!running)return;
+      const dt=Math.min((now-last)/1000,0.04);last=now;
+      const g=Number(document.getElementById('grav').value),air=document.getElementById('air').checked;
+      if(air){ball.vx-=ball.vx*0.25*dt;ball.vy-=ball.vy*0.25*dt;}
+      ball.vy+=g*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.t+=dt;
+      trail.push({x:ball.x,y:ball.y});if(trail.length>350)trail.shift();
+      draw();
+      document.getElementById('sTime').textContent=ball.t.toFixed(2)+' с';
+      document.getElementById('sRange').textContent=((ball.x-START)/SCALE).toFixed(2)+' м';
+      document.getElementById('sHeight').textContent=Math.max(0,(GROUND-ball.y)/SCALE).toFixed(2)+' м';
+      document.getElementById('sVel').textContent=Math.hypot(ball.vx,ball.vy).toFixed(1)+' м/с';
+      if(ball.y>=GROUND||ball.x>W+20){
+        running=false;
+        if(ball.y>=GROUND&&Math.abs(ball.x-target.x)<45){
+          hits++;
+          document.getElementById('hudHits').textContent='Попадания: '+Math.min(3,hits)+' / 3';
+          if(hits>=3&&!rewarded){rewarded=true;touchStreak();addStars(45);document.getElementById('lMsg').textContent='🎯 Все три попадания! +45 ⭐';}
+          else document.getElementById('lMsg').textContent='🎯 Попадание! '+hits+' из 3.';
+          newTarget();
+        } else document.getElementById('lMsg').textContent='Мимо! Дальность '+((ball.x-START)/SCALE).toFixed(2)+' м.';
+        return;
+      }
+      raf=requestAnimationFrame(step);
+    };
+    raf=requestAnimationFrame(step);
+  }
+  function draw(){
+    const dark=document.documentElement.dataset.theme==='dark';
+    const bg=ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,dark?'#0c4a6e':'#7dd3fc');bg.addColorStop(1,dark?'#0f172a':'#e0f2fe');
+    ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle=dark?'rgba(255,255,255,.06)':'rgba(255,255,255,.5)';ctx.lineWidth=1;
+    for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<GROUND;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    ctx.fillStyle='rgba(255,255,255,.55)';
+    [[140,70,38],[220,85,30],[540,100,36]].forEach(c=>{ctx.beginPath();ctx.ellipse(c[0],c[1],c[2],c[2]*0.4,0,0,Math.PI*2);ctx.fill();});
+    ctx.fillStyle=dark?'#166534':'#4ade80';ctx.fillRect(0,GROUND,W,H-GROUND);
+    ctx.strokeStyle=dark?'#14532d':'#15803d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,GROUND);ctx.lineTo(W,GROUND);ctx.stroke();
+    ctx.fillStyle='#b45309';ctx.beginPath();ctx.moveTo(target.x-45,GROUND-18);ctx.lineTo(target.x+45,GROUND-18);ctx.lineTo(target.x+34,GROUND+34);ctx.lineTo(target.x-34,GROUND+34);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#fbbf24';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(target.x-48,GROUND-20);ctx.lineTo(target.x+48,GROUND-20);ctx.stroke();
+    ctx.strokeStyle='#0ea5e9';ctx.lineWidth=2;ctx.beginPath();trail.forEach((p,n)=>n?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
+    ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(ball?ball.x:START,ball?ball.y:GROUND,8,0,Math.PI*2);ctx.fill();
+  }
+  ['angle','speed','grav'].forEach(id=>document.getElementById(id).oninput=e=>document.getElementById(id+'V').textContent=e.target.value);
+  document.getElementById('goLaunch').onclick=launch;
+  document.getElementById('resetLaunch').onclick=()=>{reset();document.getElementById('lMsg').textContent='Сброс. Нажмите «Запустить».';};
+  newTarget();draw();
+})();
+
+/* ---------- Кипение ---------- */
+(function(){
+  const SUBST={
+    ice:{name:'Лёд',c:2100,melt:0,boil:null,Lm:334000},
+    water:{name:'Вода',c:4200,melt:0,boil:100,Lm:334000},
+    iron:{name:'Металл',c:460,melt:1538,boil:null,Lm:275000},
+    air:{name:'Воздух',c:1005,melt:null,boil:null,Lm:null}
+  };
+  const cv=document.getElementById('cvHeat'),ctx=cv.getContext('2d');
+  let T=20,E=0,time=0,phase='liquid',melted=true,on=false,raf=null,steam=[],awarded=false;
+  function stats(){
+    document.getElementById('hTemp').textContent=T.toFixed(1)+' °C';
+    document.getElementById('hEnergy').textContent=(E/1000).toFixed(0)+' кДж';
+    document.getElementById('hTime').textContent=time.toFixed(0)+' с';
+    document.getElementById('hState').textContent=phase==='solid'?'твёрдое':phase==='melting'?'плавление':phase==='boiling'?'кипение':'жидкость';
+  }
+  function award(key,msg){
+    const p=getProgress(); if(p[key])return;
+    p[key]=true;saveProgress(p);addStars(20);
+    document.getElementById('hMsg').textContent=msg+' +20 ⭐';
+  }
+  function reset(){
+    if(raf)cancelAnimationFrame(raf);
+    on=false;T=20;E=0;time=0;phase='liquid';steam=[];awarded=false;
+    melted=document.getElementById('hSubstance').value!=='ice';
+    stats();draw();
+  }
+  function step(){
+    if(!on)return;
+    const kind=document.getElementById('hSubstance').value,s=SUBST[kind];
+    const power=Number(document.getElementById('hPower').value);
+    const mass=Number(document.getElementById('hMass').value);
+    const dt=0.2;time+=dt;
+    const dE=power*dt;E+=dE;
+    if(kind==='ice'&&!melted&&T>=0){
+      phase='melting';
+      if(E>=mass*s.Lm){melted=true;phase='liquid';award('phys:heat:melt','Лёд растаял!');}
+    }else if(s.boil!==null&&T>=s.boil){
+      phase='boiling';
+      if(!awarded){awarded=true;award('phys:heat:boil','Вода закипела!');}
+    }else{
+      phase=melted?'liquid':'solid';
+      T+=dE/(mass*s.c);
+    }
+    if(T>80||phase==='boiling'){
+      const n=phase==='boiling'?3:1;
+      for(let k=0;k<n;k++)steam.push({x:300+Math.random()*120,y:136,vx:(Math.random()-.5)*0.7,vy:-0.5-Math.random()*0.6,size:6+Math.random()*9,life:1});
+    }
+    steam.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.size+=0.12;p.life-=0.012;});
+    steam=steam.filter(p=>p.life>0);
+    stats();draw();
+    raf=requestAnimationFrame(step);
+  }
+  function draw(){
+    const dark=document.documentElement.dataset.theme==='dark';
+    const sub=document.getElementById('hSubstance').value,power=Number(document.getElementById('hPower').value);
+    ctx.clearRect(0,0,720,420);
+    ctx.fillStyle=dark?'#0f1420':'#eaf6fd';ctx.fillRect(0,0,720,420);
+    ctx.fillStyle=power>0?'rgba(239,68,68,.18)':'rgba(100,116,139,.08)';ctx.fillRect(160,296,400,38);
+    ctx.fillStyle=power>0?'#ef4444':'#64748b';ctx.fillRect(180,320,360,24);
+    ctx.strokeStyle=dark?'#94a3b8':'#475569';ctx.lineWidth=4;ctx.strokeRect(220,140,280,180);
+    const fill=Math.max(0,Math.min(1,(T+20)/220));
+    ctx.fillStyle=phase==='solid'?'#bae6fd':phase==='boiling'?'#a5f3fc':'#38bdf8';
+    ctx.fillRect(224,318-fill*170,272,fill*170);
+    ctx.fillStyle=dark?'#1e293b':'#fff';ctx.fillRect(560,90,34,250);
+    ctx.strokeStyle='#94a3b8';ctx.lineWidth=3;ctx.strokeRect(560,90,34,250);
+    const th=Math.max(0,Math.min(1,(T+20)/220))*230;
+    ctx.fillStyle='#ef4444';ctx.fillRect(568,330-th,18,th);
+    ctx.fillStyle=dark?'#e2e8f0':'#1e293b';ctx.font='16px sans-serif';ctx.textAlign='center';
+    ctx.fillText(T.toFixed(1)+'°C',577,70);
+    ctx.fillText(SUBST[sub].name+' · '+power+' Вт',360,400);
+    if(phase==='boiling'){
+      ctx.fillStyle='rgba(255,255,255,.7)';
+      for(let n=0;n<8;n++){const x=250+((n*37+time*20)%240),y=315-((time*40+n*25)%150);ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();}
+    }
+    steam.forEach(p=>{
+      const g=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,p.size);
+      g.addColorStop(0,'rgba(255,255,255,'+(p.life*0.5).toFixed(3)+')');g.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
+    });
+  }
+  document.getElementById('hGo').onclick=()=>{if(on)return;on=true;document.getElementById('hMsg').textContent='Идёт нагрев…';step();};
+  document.getElementById('hStop').onclick=()=>{on=false;if(raf)cancelAnimationFrame(raf);document.getElementById('hMsg').textContent='Нагрев остановлен.';};
+  document.getElementById('hReset').onclick=()=>{reset();document.getElementById('hMsg').textContent='Опыт сброшен.';};
+  document.getElementById('hPower').oninput=e=>document.getElementById('hPowerV').textContent=e.target.value;
+  document.getElementById('hMass').oninput=e=>document.getElementById('hMassV').textContent=e.target.value;
+  document.getElementById('hSubstance').onchange=reset;
+  reset();
+})();
+</script>
+</body>
+</html>

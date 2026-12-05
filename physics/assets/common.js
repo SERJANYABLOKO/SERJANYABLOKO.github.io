@@ -146,9 +146,7 @@ function headerHTML(active){
     ['rules.html','Правила'],
     ['variables.html','Переменные'],
     ['formulas.html','Формулы'],
-    ['merge.html','Merge 100'],
-    ['launch.html','Метание шара'],
-    ['heat.html','Кипение'],
+    ['games.html','Игры'],
 
     ['tasks.html','Задания'],
     ['profile.html','Профиль']
