@@ -4,6 +4,11 @@ const SESSION_KEY = 'el_session';
 const PROGRESS_KEY = 'el_progress';
 const THEME_KEY = 'el_theme';
 
+/* Telegram-бот Serjant Lab: @chaneltelebot */
+const BOT_USERNAME = 'chaneltelebot';
+const BOT_URL = 'https://t.me/' + BOT_USERNAME;
+const BOT_REF_URL = BOT_URL + '?start=ref';
+
 function currentTheme(){ return localStorage.getItem(THEME_KEY) || 'light'; }
 function applyTheme(theme){
   document.documentElement.dataset.theme = theme;
@@ -217,7 +222,8 @@ function mountHeader(active){
   }
 }
 function footerHTML(){
-  return '<footer class="footer container"><div>Serjant Lab — учим английский простыми словами</div>' +
+  return '<footer class="footer container"><div>Serjant Lab — учим английский простыми словами · ' +
+    '<a href="referral.html">🤝 Пригласить друзей</a></div>' +
     '<div><a href="../index.html#portfolio">← В портфолио</a> · SERJANT DEV</div></footer>';
 }
 function mountFooter(){ document.body.insertAdjacentHTML('beforeend', footerHTML()); }

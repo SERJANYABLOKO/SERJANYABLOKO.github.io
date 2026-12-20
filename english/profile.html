@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Профиль — Serjant Lab</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('el_theme')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/style.css?v=20" />
+<link rel="stylesheet" href="assets/style.css?v=21" />
 </head>
 <body>
-<script src="assets/common.js?v=20"></script>
+<script src="assets/common.js?v=21"></script>
 <script>mountHeader('profile.html');</script>
 
 <main class="container">
@@ -154,6 +154,10 @@ function render(){
       '<button class="btn small block" id="promoBtn" style="margin-top:10px">Применить</button>' +
       '<div class="not-enough" id="promoMsg"></div></section>' +
     '</div><div>' +
+      '<section class="panel profile-panel ref-promo"><h2>🤝 Пригласить друзей</h2>' +
+      '<div class="hint">Другу — <b>+3 дня Pro</b> сразу по вашей ссылке, вам — <b>+5 дней Pro</b>, когда он завершит первый раунд в Telegram-боте.</div>' +
+      '<div class="ref-promo-row"><a class="btn small" href="https://t.me/chaneltelebot?start=ref" target="_blank" rel="noopener">Получить ссылку в боте →</a>' +
+      '<a class="btn light small" href="referral.html">Подробнее</a></div></section>' +
       Object.keys(OPTIONS).map(part => {
         const cfg = OPTIONS[part];
         return '<section class="panel profile-panel"><h2>' + esc(cfg.title) + '</h2>' +

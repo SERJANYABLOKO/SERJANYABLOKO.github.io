@@ -1,0 +1,51 @@
+name: English Bot
+
+on:
+  schedule:
+    # Каждые 5 часов. Один ран длится 5 ч 15 мин (BOT_RUN_SECONDS=18900),
+    # поэтому бот @chaneltelebot на связи практически круглосуточно.
+    - cron: '7 */5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Два раннера одновременно не должны вызывать getUpdates (иначе Telegram вернёт 409).
+# Новый запуск подождёт, пока завершится текущий, и сразу подхватит состояние.
+concurrency:
+  group: english-bot
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install cryptography (state sync)
+        run: pip install --quiet cryptography
+
+      - name: Self-test (no token needed)
+        working-directory: english-bot
+        run: |
+          python storage.py
+          python selftest.py
+
+      - name: Run bot (long polling)
+        working-directory: english-bot
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ADMIN_ID: ${{ secrets.ADMIN_ID }}
+          STATE_SYNC: '1'
+          STATE_KEY: ${{ secrets.STATE_KEY }}
+          STATE_SYNC_INTERVAL: '30'
+          BOT_RUN_SECONDS: '18900'
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -u bot.py

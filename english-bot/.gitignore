@@ -1,0 +1,12 @@
+# Секреты и рабочая база — НЕ коммитить
+token.txt
+state_key.local.txt
+.env
+data/bot.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+__pycache__/
+*.pyc
+.venv/
+venv/

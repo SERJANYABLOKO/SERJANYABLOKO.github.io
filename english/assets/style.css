@@ -271,8 +271,53 @@ td:first-child{font-weight:700;color:var(--primary);width:34px}
 .modal-box .tr{color:var(--primary);font-size:1.05rem;margin:8px 0 18px}
 .modal-box .cat{color:var(--muted);font-size:.78rem}
 
+/* referral */
+.ref-hero{padding:56px 0 30px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.ref-hero h1{font-size:2.5rem;letter-spacing:-.04em;margin:14px 0 12px}
+.ref-hero h1 em{font-style:normal;color:var(--primary)}
+.ref-hero .lead{color:var(--muted);font-size:1rem;line-height:1.6;max-width:580px}
+.ref-hero .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.ref-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
+.ref-card h3{font-size:.95rem;margin-bottom:2px}
+.ref-reward{display:flex;align-items:center;gap:14px;border-radius:14px;padding:14px 16px}
+.ref-reward .num{font-size:1.7rem;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.ref-reward b{display:block;font-size:.9rem}
+.ref-reward span{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+.ref-reward.gift{background:var(--green-soft)}
+.ref-reward.gift .num{color:var(--green)}
+.ref-reward.earn{background:var(--soft)}
+.ref-reward.earn .num{color:var(--primary)}
+.ref-note{background:var(--formula-bg);border:1px dashed var(--border-strong);border-radius:12px;padding:11px 13px;font-size:.78rem;color:var(--muted);line-height:1.5}
+.ref-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.ref-step{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.ref-step .step-num{margin-bottom:10px}
+.ref-step h3{font-size:.96rem;margin-bottom:6px}
+.ref-step p{color:var(--muted);font-size:.82rem;line-height:1.55}
+.ref-step code{font-family:ui-monospace,Consolas,monospace;font-size:.76rem;background:var(--formula-bg);border:1px solid var(--border);border-radius:6px;padding:1px 5px;color:var(--primary-dark);word-break:break-all}
+.ref-compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ref-compare .card ul{list-style:none;display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.ref-compare .card li{font-size:.84rem;color:var(--muted);padding-left:22px;position:relative;line-height:1.45}
+.ref-compare .card li::before{content:"✓";position:absolute;left:0;top:0;color:var(--green);font-weight:800}
+.ref-faq{display:flex;flex-direction:column;gap:10px;max-width:820px}
+.ref-faq details{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
+.ref-faq details[open]{border-color:var(--border-strong);box-shadow:var(--shadow)}
+.ref-faq summary{cursor:pointer;font-weight:700;font-size:.92rem;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.ref-faq summary::-webkit-details-marker{display:none}
+.ref-faq summary::after{content:"+";color:var(--primary);font-size:1.15rem;font-weight:800;line-height:1}
+.ref-faq details[open] summary::after{content:"–"}
+.ref-faq details p{color:var(--muted);font-size:.84rem;line-height:1.6;margin-top:10px}
+.ref-cta{background:linear-gradient(135deg,#129c6e,#4f6ef7);color:#fff;border-radius:20px;padding:34px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin:30px 0}
+.ref-cta h2{font-size:1.5rem;margin-bottom:6px}
+.ref-cta p{opacity:.9;font-size:.9rem;max-width:560px}
+.ref-cta .btn{background:#fff;color:#129c6e}
+.ref-promo{background:linear-gradient(135deg,var(--soft),var(--green-soft))}
+.ref-promo .hint b{color:var(--text)}
+.ref-promo-row{display:flex;gap:10px;flex-wrap:wrap}
+
 @media(max-width:900px){
-  .hero,.lesson-layout{grid-template-columns:1fr}
+  .hero,.lesson-layout,.ref-hero{grid-template-columns:1fr}
+  .ref-hero{padding-top:40px}
+  .ref-steps{grid-template-columns:repeat(2,1fr)}
   .side-card{position:static}
   .grid-4{grid-template-columns:repeat(2,1fr)}
   .grid-3{grid-template-columns:repeat(2,1fr)}
@@ -284,6 +329,8 @@ td:first-child{font-weight:700;color:var(--primary);width:34px}
   .nav.open{display:flex}
   .menu-btn{display:block}
   .grid-3,.grid-4,.grid-2,.words-grid{grid-template-columns:1fr}
+  .ref-steps,.ref-compare{grid-template-columns:1fr}
   .hero{padding-top:40px}
   h1{font-size:2rem}
+  .ref-hero h1{font-size:2rem}
 }
