@@ -1,25 +1,36 @@
 [
   {
+    "title": "Доработка сайта",
+    "price": "3 000 ₽",
+    "url": "https://www.fl.ru/projects/5533531/dorabotka-sayta.html",
+    "category": "Веб-сайт",
+    "source": "FL.ru",
+    "published_at": "1 час 27 минут назад",
+    "responses": "Открытый отклик",
+    "direct_contact": null,
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
+  },
+  {
+    "title": "Создание сайта для компании по перевозке металлического мусора",
+    "price": "по договоренности",
+    "url": "https://www.fl.ru/projects/5533519/sozdanie-sayta-dlya-kompanii-po-perevozke-metallicheskogo-musora.html",
+    "category": "Веб-сайт",
+    "source": "FL.ru",
+    "published_at": "2 часа 14 минут назад",
+    "responses": "Открытый отклик",
+    "direct_contact": null,
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
+  },
+  {
     "title": "IT-специалист",
     "price": "от 300 000 ₽",
     "url": "https://www.fl.ru/projects/5531735/it-spetsialist.html",
     "category": "Веб-сайт",
     "source": "FL.ru",
-    "published_at": "6 часов 5 минут назад",
+    "published_at": "12 часов 31 минуту назад",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
-  },
-  {
-    "title": "Апгрейд сайта с Drupal 10.6.24 на Drupal 11.5",
-    "price": "13 000 ₽",
-    "url": "https://www.fl.ru/projects/5533444/apgreyd-sayta-s-drupal-10624-na-drupal-115.html",
-    "category": "Веб-сайт",
-    "source": "FL.ru",
-    "published_at": "18 часов 47 минут назад",
-    "responses": "Открытый отклик",
-    "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Перенести корпоративный порталс коробочной версии Битрикс на другую редакцию Битрикс",
@@ -30,7 +41,7 @@
     "published_at": "24 декабря, 12:02",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Разработка многостраничного сайта ландшафтной студии на WordPress с сохранением SEO",
@@ -41,7 +52,7 @@
     "published_at": "24 декабря, 09:06",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Ларавел доработки сайта и моб приложений, по пакетно",
@@ -52,7 +63,7 @@
     "published_at": "23 декабря, 23:31",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Оставить отзыв о сайте в Браузере (нужен старый аккаунт)",
@@ -63,7 +74,7 @@
     "published_at": "23 декабря, 19:41",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Установить код счётчика метрики и разместить цели на HTML Лэндинге.",
@@ -74,7 +85,7 @@
     "published_at": "23 декабря, 16:09",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Backend-разработчик: доработка API и ЛК для PWA на Node.js/Fastify/PostgreSQL",
@@ -85,7 +96,7 @@
     "published_at": "23 декабря, 14:59",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Проблема на сайте 1с-битрикс",
@@ -96,7 +107,7 @@
     "published_at": "23 декабря, 14:49",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Сайт на Тильде для задания в университете",
@@ -107,7 +118,7 @@
     "published_at": "23 декабря, 14:47",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "миграция корпоративного сайта с 1С Битрикс на Wordpress",
@@ -118,7 +129,7 @@
     "published_at": "23 декабря, 12:25",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Сервис информирования посредством отправки сообщений с помощью SMS, MAX, электронной почты",
@@ -129,7 +140,7 @@
     "published_at": "23 декабря, 10:04",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Доработки по сайту на Битрикс",
@@ -140,7 +151,7 @@
     "published_at": "23 декабря, 09:39",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Разработка сайта зоопарка под ключ",
@@ -151,7 +162,7 @@
     "published_at": "22 декабря, 21:38",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Подготовить тестовую копию интернет-магазина на 1С-Битрикс",
@@ -162,7 +173,7 @@
     "published_at": "22 декабря, 16:14",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Разработка дизайна и интерактивных страниц с помощью ИИ",
@@ -173,29 +184,29 @@
     "published_at": "22 декабря, 15:07",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
-    "title": "Переписать текст на главной и страницах услуг сайта, подобрать новое изображение.",
-    "price": "по договоренности",
-    "url": "https://www.fl.ru/projects/5533189/perepisat-tekst-na-glavnoy-i-stranitsah-uslug-sayta-podobrat-novoe-izobrajenie.html",
-    "category": "Веб-сайт",
+    "title": "Разработчик ПО — контрактный проект",
+    "price": "от 300 000 ₽",
+    "url": "https://www.fl.ru/projects/5531736/razrabotchik-po--kontraktnyiy-proekt.html",
+    "category": "Парсеры",
     "source": "FL.ru",
-    "published_at": "22 декабря, 14:08",
+    "published_at": "1 час 25 минут назад",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
-    "title": "Оценка разработки системы снабжения для монтажных бригад — веб и мини-приложение",
+    "title": "Чат-бот",
     "price": "по договоренности",
-    "url": "https://www.fl.ru/projects/5533187/otsenka-razrabotki-sistemyi-snabjeniya-dlya-montajnyih-brigad--veb-i-mini-prilojenie.html",
-    "category": "Веб-сайт",
+    "url": "https://www.fl.ru/projects/5533524/chat-bot.html",
+    "category": "Парсеры",
     "source": "FL.ru",
-    "published_at": "22 декабря, 13:30",
+    "published_at": "2 часа 14 минут назад",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Спроектировать решение для работы со спецификациями вентиляции",
@@ -203,10 +214,10 @@
     "url": "https://www.fl.ru/projects/5533480/sproektirovat-reshenie-dlya-rabotyi-so-spetsifikatsiyami-ventilyatsii.html",
     "category": "Парсеры",
     "source": "FL.ru",
-    "published_at": "5 часов 9 минут назад",
+    "published_at": "11 часов 35 минут назад",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Офлайн-сканер оптического кода для Android (OpenCV)",
@@ -214,10 +225,10 @@
     "url": "https://www.fl.ru/projects/5533441/oflayn-skaner-opticheskogo-koda-dlya-android-opencv.html",
     "category": "Парсеры",
     "source": "FL.ru",
-    "published_at": "20 часов 45 минут назад",
+    "published_at": "24 декабря, 19:23",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Разработчик ПО",
@@ -225,10 +236,10 @@
     "url": "https://www.fl.ru/projects/5531740/razrabotchik-po.html",
     "category": "Парсеры",
     "source": "FL.ru",
-    "published_at": "21 час 17 минут назад",
+    "published_at": "24 декабря, 18:51",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Обновление сайта на joomla с версии 3.10.10 до версии 6.2.2",
@@ -239,7 +250,7 @@
     "published_at": "24 декабря, 14:58",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Выгрузка из Keys.so 2 домена",
@@ -250,7 +261,7 @@
     "published_at": "24 декабря, 09:16",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Разработка простого Android-приложения для звонков",
@@ -261,7 +272,7 @@
     "published_at": "24 декабря, 08:38",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Разработка программы для анализа исторических документов и формирования досье",
@@ -272,7 +283,7 @@
     "published_at": "23 декабря, 23:33",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Создать функционал самостоятельной загрузки, редактирования и публикации готовых HTML-лендингов.",
@@ -283,7 +294,7 @@
     "published_at": "23 декабря, 18:38",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Программа учета движения контейнеров на терминале",
@@ -294,7 +305,7 @@
     "published_at": "23 декабря, 11:36",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Crypto приложение",
@@ -305,29 +316,7 @@
     "published_at": "23 декабря, 10:22",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
-  },
-  {
-    "title": "Нужно сделать бота",
-    "price": "5 000 ₽",
-    "url": "https://www.fl.ru/projects/5533206/nujno-sdelat-bota.html",
-    "category": "Парсеры",
-    "source": "FL.ru",
-    "published_at": "22 декабря, 16:12",
-    "responses": "Открытый отклик",
-    "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
-  },
-  {
-    "title": "Разработчик ПО — контрактный проект",
-    "price": "от 300 000 ₽",
-    "url": "https://www.fl.ru/projects/5531736/razrabotchik-po--kontraktnyiy-proekt.html",
-    "category": "Парсеры",
-    "source": "FL.ru",
-    "published_at": "22 декабря, 15:57",
-    "responses": "Открытый отклик",
-    "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Доработка чат бота",
@@ -338,7 +327,7 @@
     "published_at": "18 декабря, 12:43",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Разработка Telegram-бота для мониторинга недостоверности сведений в ЕГРЮЛ",
@@ -349,7 +338,7 @@
     "published_at": "15 декабря, 12:16",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Ведение канала группы компаний в Telegram, создание и ведение Max, планирование, инициативность.",
@@ -360,7 +349,18 @@
     "published_at": "20 ноября, 12:36",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
+  },
+  {
+    "title": "Нужен создатель мини приложения в телеграмме",
+    "price": "по договоренности",
+    "url": "https://www.fl.ru/projects/5533529/nujen-sozdatel-mini-prilojeniya-v-telegramme-.html",
+    "category": "Парсеры",
+    "source": "FL.ru",
+    "published_at": "1 час 25 минут назад",
+    "responses": "Открытый отклик",
+    "direct_contact": null,
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Консультация и настройка Claude code на комп.",
@@ -368,10 +368,10 @@
     "url": "https://www.fl.ru/projects/5533472/konsultatsiya-i-nastroyka-claude-code-na-komp.html",
     "category": "Парсеры",
     "source": "FL.ru",
-    "published_at": "6 часов 51 минуту назад",
+    "published_at": "13 часов 17 минут назад",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "ИИ квалификатор",
@@ -382,7 +382,7 @@
     "published_at": "24 декабря, 15:03",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Клод (ИИ специалист) – работа с чертежами – разбор PDF и матлаб",
@@ -393,7 +393,7 @@
     "published_at": "23 декабря, 09:23",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Нужен специалист по автоматизации и ИИ-агентам",
@@ -404,7 +404,7 @@
     "published_at": "21 декабря, 13:47",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Перерисовка и доработка AI фона в Pixel Art",
@@ -415,7 +415,7 @@
     "published_at": "17 декабря, 14:47",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Claude, работа с чертежами DWG",
@@ -426,7 +426,7 @@
     "published_at": "15 декабря, 17:46",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "ИИ специалист по работе с документами.",
@@ -437,18 +437,7 @@
     "published_at": "15 декабря, 10:03",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
-  },
-  {
-    "title": "настройка и внедрение битрикс24 для автомойки",
-    "price": "по договоренности",
-    "url": "https://www.fl.ru/projects/5533494/nastroyka-i-vnedrenie-bitriks24-dlya-avtomoyki.html",
-    "category": "Парсеры",
-    "source": "FL.ru",
-    "published_at": "1 час 18 минут назад",
-    "responses": "Открытый отклик",
-    "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Автоматическое получение сайтом данных из стороннего приложения.",
@@ -459,7 +448,7 @@
     "published_at": "24 декабря, 13:50",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Автоматизация работы с входящими КП через бизнес-процесс в БИТРИКС24",
@@ -470,7 +459,7 @@
     "published_at": "23 декабря, 11:59",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Найти клиентов на разработку интернет-магазинов (оплата 20% от чека)",
@@ -481,7 +470,7 @@
     "published_at": "18 декабря, 15:03",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Распознавание счетов от поставщиков (PDF, Excel, Word, сканы, фото)",
@@ -492,7 +481,7 @@
     "published_at": "18 декабря, 14:29",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Автоматизация обработки данных в Excel и создание аналитического отчёта",
@@ -503,7 +492,7 @@
     "published_at": "15 декабря, 16:03",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "автоматизация рутины экселя",
@@ -514,7 +503,7 @@
     "published_at": "6 декабря, 12:39",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Создать чатбот",
@@ -525,7 +514,7 @@
     "published_at": "22 ноября, 16:53",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Таблица notion",
@@ -536,7 +525,7 @@
     "published_at": "15 ноября, 15:12",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Настройка iiko",
@@ -547,7 +536,40 @@
     "published_at": "10 ноября, 12:02",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
+  },
+  {
+    "title": "Приложение на телефон для \"Дурак онлайн\"",
+    "price": "по договоренности",
+    "url": "https://www.fl.ru/projects/5533523/prilojenie-na-telefon-dlya-durak-onlayn.html",
+    "category": "Веб-сайт",
+    "source": "FL.ru",
+    "published_at": "2 часа 12 минут назад",
+    "responses": "Открытый отклик",
+    "direct_contact": null,
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
+  },
+  {
+    "title": "Сделать правки по работе",
+    "price": "по договоренности",
+    "url": "https://www.fl.ru/projects/5533512/sdelat-pravki-po-rabote-.html",
+    "category": "Веб-сайт",
+    "source": "FL.ru",
+    "published_at": "5 часов 12 минут назад",
+    "responses": "Открытый отклик",
+    "direct_contact": null,
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
+  },
+  {
+    "title": "Пересоздание музыки (эмбиент 96 секунд)",
+    "price": "5 000 ₽",
+    "url": "https://www.fl.ru/projects/5533508/peresozdanie-muzyiki-embient-96-sekund.html",
+    "category": "Веб-сайт",
+    "source": "FL.ru",
+    "published_at": "5 часов 40 минут назад",
+    "responses": "Открытый отклик",
+    "direct_contact": null,
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "Разработка алгоритма акустического сонара на смартфоне в реальном режиме времени",
@@ -555,43 +577,10 @@
     "url": "https://www.fl.ru/projects/5533495/razrabotka-algoritma-akusticheskogo-sonara-na-smartfone-v-realnom-rejime-vremeni.html",
     "category": "Веб-сайт",
     "source": "FL.ru",
-    "published_at": "1 час 6 минут назад",
+    "published_at": "7 часов 31 минуту назад",
     "responses": "Открытый отклик",
     "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
-  },
-  {
-    "title": "написать отзывы для сайта",
-    "price": "1 200 ₽",
-    "url": "https://www.fl.ru/projects/5533488/napisat-otzyivyi-dlya-sayta.html",
-    "category": "Веб-сайт",
-    "source": "FL.ru",
-    "published_at": "2 часа 57 минут назад",
-    "responses": "Открытый отклик",
-    "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
-  },
-  {
-    "title": "Настройка контекстной рекламы для сайта услуг",
-    "price": "по договоренности",
-    "url": "https://www.fl.ru/projects/5533479/nastroyka-kontekstnoy-reklamyi-dlya-sayta-uslug.html",
-    "category": "Веб-сайт",
-    "source": "FL.ru",
-    "published_at": "5 часов 11 минут назад",
-    "responses": "Открытый отклик",
-    "direct_contact": null,
-    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
-  },
-  {
-    "title": "💬 Менеджер по рекламе у блогеров (инфлюенс-менеджера) в маркетинговое агентствоЗадачи:• Искать ...",
-    "price": "В описании",
-    "url": "https://t.me/FreelanceBay/17069",
-    "category": "Telegram",
-    "source": "TG (@freelancebay)",
-    "published_at": "23.12 16:03",
-    "responses": "В ЛС",
-    "direct_contact": null,
-    "discovered_at": "2026-12-23T16:03:45+00:00"
+    "discovered_at": "2026-12-25T19:34:59.048119+00:00"
   },
   {
     "title": "💬 Перформанс маркетолог Ищем перформанс маркетолога в бренд одежды BerhasmНеобходимо развивать ...",
@@ -660,15 +649,15 @@
     "discovered_at": "2026-12-25T11:54:24+00:00"
   },
   {
-    "title": "🔔 Ищу опытного AI-креатора для создания детских мультфильмов и B2B рекламы📍 Видео и аудио · 🕒 1...",
+    "title": "💬 МонтажерЕсть тут монтажёры, которые специализируются именно на спортивном контенте: тренировк...",
     "price": "В описании",
-    "url": "https://t.me/zakazy_it/688",
-    "category": "Веб-сайт",
-    "source": "TG (@zakazy_it)",
-    "published_at": "23.12 16:56",
+    "url": "https://t.me/FreelanceBay/17084",
+    "category": "Telegram",
+    "source": "TG (@freelancebay)",
+    "published_at": "25.12 16:03",
     "responses": "В ЛС",
-    "direct_contact": null,
-    "discovered_at": "2026-12-23T16:56:50+00:00"
+    "direct_contact": "@gunaavdeeva1",
+    "discovered_at": "2026-12-25T16:03:25+00:00"
   },
   {
     "title": "🔔 Ищу мобилографа на сегодня для создания автоконтента📍 Видео и аудио · 🕒 56 мин назадКонтакт з...",
@@ -682,6 +671,17 @@
     "discovered_at": "2026-12-25T09:35:45+00:00"
   },
   {
+    "title": "🔔 Ищу рилсмейкера с опытом в нише чистки и ремонта обуви📍 Видео и аудио · 🕒 2 ч назадКонтакт за...",
+    "price": "В описании",
+    "url": "https://t.me/zakazy_it/704",
+    "category": "Веб-сайт",
+    "source": "TG (@zakazy_it)",
+    "published_at": "25.12 17:25",
+    "responses": "В ЛС",
+    "direct_contact": null,
+    "discovered_at": "2026-12-25T17:25:41+00:00"
+  },
+  {
     "title": "Тем временем Дед Мороз начал свой самый ответственный спринт Исполнить желания айтишников — зад...",
     "price": "В описании",
     "url": "https://t.me/pydevjob/2619",
@@ -691,6 +691,105 @@
     "responses": "В ЛС",
     "direct_contact": null,
     "discovered_at": "2026-12-23T09:04:02+00:00"
+  },
+  {
+    "title": "Апгрейд сайта с Drupal 10.6.24 на Drupal 11.5",
+    "price": "13 000 ₽",
+    "url": "https://www.fl.ru/projects/5533444/apgreyd-sayta-s-drupal-10624-na-drupal-115.html",
+    "category": "Веб-сайт",
+    "source": "FL.ru",
+    "published_at": "18 часов 47 минут назад",
+    "responses": "Открытый отклик",
+    "direct_contact": null,
+    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+  },
+  {
+    "title": "Переписать текст на главной и страницах услуг сайта, подобрать новое изображение.",
+    "price": "по договоренности",
+    "url": "https://www.fl.ru/projects/5533189/perepisat-tekst-na-glavnoy-i-stranitsah-uslug-sayta-podobrat-novoe-izobrajenie.html",
+    "category": "Веб-сайт",
+    "source": "FL.ru",
+    "published_at": "22 декабря, 14:08",
+    "responses": "Открытый отклик",
+    "direct_contact": null,
+    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+  },
+  {
+    "title": "Оценка разработки системы снабжения для монтажных бригад — веб и мини-приложение",
+    "price": "по договоренности",
+    "url": "https://www.fl.ru/projects/5533187/otsenka-razrabotki-sistemyi-snabjeniya-dlya-montajnyih-brigad--veb-i-mini-prilojenie.html",
+    "category": "Веб-сайт",
+    "source": "FL.ru",
+    "published_at": "22 декабря, 13:30",
+    "responses": "Открытый отклик",
+    "direct_contact": null,
+    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+  },
+  {
+    "title": "Нужно сделать бота",
+    "price": "5 000 ₽",
+    "url": "https://www.fl.ru/projects/5533206/nujno-sdelat-bota.html",
+    "category": "Парсеры",
+    "source": "FL.ru",
+    "published_at": "22 декабря, 16:12",
+    "responses": "Открытый отклик",
+    "direct_contact": null,
+    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+  },
+  {
+    "title": "настройка и внедрение битрикс24 для автомойки",
+    "price": "по договоренности",
+    "url": "https://www.fl.ru/projects/5533494/nastroyka-i-vnedrenie-bitriks24-dlya-avtomoyki.html",
+    "category": "Парсеры",
+    "source": "FL.ru",
+    "published_at": "1 час 18 минут назад",
+    "responses": "Открытый отклик",
+    "direct_contact": null,
+    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+  },
+  {
+    "title": "написать отзывы для сайта",
+    "price": "1 200 ₽",
+    "url": "https://www.fl.ru/projects/5533488/napisat-otzyivyi-dlya-sayta.html",
+    "category": "Веб-сайт",
+    "source": "FL.ru",
+    "published_at": "2 часа 57 минут назад",
+    "responses": "Открытый отклик",
+    "direct_contact": null,
+    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+  },
+  {
+    "title": "Настройка контекстной рекламы для сайта услуг",
+    "price": "по договоренности",
+    "url": "https://www.fl.ru/projects/5533479/nastroyka-kontekstnoy-reklamyi-dlya-sayta-uslug.html",
+    "category": "Веб-сайт",
+    "source": "FL.ru",
+    "published_at": "5 часов 11 минут назад",
+    "responses": "Открытый отклик",
+    "direct_contact": null,
+    "discovered_at": "2026-12-25T13:09:01.811602+00:00"
+  },
+  {
+    "title": "💬 Менеджер по рекламе у блогеров (инфлюенс-менеджера) в маркетинговое агентствоЗадачи:• Искать ...",
+    "price": "В описании",
+    "url": "https://t.me/FreelanceBay/17069",
+    "category": "Telegram",
+    "source": "TG (@freelancebay)",
+    "published_at": "23.12 16:03",
+    "responses": "В ЛС",
+    "direct_contact": null,
+    "discovered_at": "2026-12-23T16:03:45+00:00"
+  },
+  {
+    "title": "🔔 Ищу опытного AI-креатора для создания детских мультфильмов и B2B рекламы📍 Видео и аудио · 🕒 1...",
+    "price": "В описании",
+    "url": "https://t.me/zakazy_it/688",
+    "category": "Веб-сайт",
+    "source": "TG (@zakazy_it)",
+    "published_at": "23.12 16:56",
+    "responses": "В ЛС",
+    "direct_contact": null,
+    "discovered_at": "2026-12-23T16:56:50+00:00"
   },
   {
     "title": "Webasyst + ShopScript – правки по сайту",
@@ -1549,104 +1648,5 @@
     "responses": "Открытый отклик",
     "direct_contact": null,
     "discovered_at": "2026-12-21T04:15:09.889975+00:00"
-  },
-  {
-    "title": "Переделать сайт",
-    "price": "по договоренности",
-    "url": "https://www.fl.ru/projects/5532557/peredelat-sayt-.html",
-    "category": "Веб-сайт",
-    "source": "FL.ru",
-    "published_at": "15 декабря, 15:41",
-    "responses": "Открытый отклик",
-    "direct_contact": null,
-    "discovered_at": "2026-12-21T04:15:09.889975+00:00"
-  },
-  {
-    "title": "Доработка каталога с фурнитурой, работа в Indesign",
-    "price": "по договоренности",
-    "url": "https://www.fl.ru/projects/5532693/dorabotka-kataloga-s-furnituroy-rabota-v-indesign.html",
-    "category": "Парсеры",
-    "source": "FL.ru",
-    "published_at": "16 декабря, 20:55",
-    "responses": "Открытый отклик",
-    "direct_contact": null,
-    "discovered_at": "2026-12-21T04:15:09.889975+00:00"
-  },
-  {
-    "title": "Персональные новогодние открытки (10 вариантов) Дизайн + предпечатная подготовка",
-    "price": "по договоренности",
-    "url": "https://www.fl.ru/projects/5533034/personalnyie-novogodnie-otkryitki-10-variantov-dizayn--predpechatnaya-podgotovka.html",
-    "category": "Веб-сайт",
-    "source": "FL.ru",
-    "published_at": "8 часов 49 минут назад",
-    "responses": "Открытый отклик",
-    "direct_contact": null,
-    "discovered_at": "2026-12-21T04:15:09.889975+00:00"
-  },
-  {
-    "title": "Помощь в SEO для сайта в Америке",
-    "price": "по договоренности",
-    "url": "https://www.fl.ru/projects/5533012/pomosch-v-seo-dlya-sayta-v-amerike.html",
-    "category": "Веб-сайт",
-    "source": "FL.ru",
-    "published_at": "13 часов 43 минуты назад",
-    "responses": "Открытый отклик",
-    "direct_contact": null,
-    "discovered_at": "2026-12-21T04:15:09.889975+00:00"
-  },
-  {
-    "title": "Разработка раздела АР стадии РД по кровле храма и куполам",
-    "price": "по договоренности",
-    "url": "https://www.fl.ru/projects/5532999/razrabotka-razdela-ar-stadii-rd-po-krovle-hrama-i-kupolam-.html",
-    "category": "Веб-сайт",
-    "source": "FL.ru",
-    "published_at": "16 часов 50 минут назад",
-    "responses": "Открытый отклик",
-    "direct_contact": null,
-    "discovered_at": "2026-12-21T04:15:09.889975+00:00"
-  },
-  {
-    "title": "Хочу бота тг фармы вертов",
-    "price": "по договоренности",
-    "url": "https://www.fl.ru/projects/5532998/hochu-bota-tg-farmyi-vertov.html",
-    "category": "Веб-сайт",
-    "source": "FL.ru",
-    "published_at": "17 часов 23 минуты назад",
-    "responses": "Открытый отклик",
-    "direct_contact": null,
-    "discovered_at": "2026-12-21T04:15:09.889975+00:00"
-  },
-  {
-    "title": "💬 SMM-специалистИщу сммщика для работы в проекте по авто. Важен опыт от 3 лет и кейсы с авто + ...",
-    "price": "В описании",
-    "url": "https://t.me/FreelanceBay/17032",
-    "category": "Telegram",
-    "source": "TG (@freelancebay)",
-    "published_at": "19.12 07:02",
-    "responses": "В ЛС",
-    "direct_contact": null,
-    "discovered_at": "2026-12-19T07:02:06+00:00"
-  },
-  {
-    "title": "🔔 Ищу специалиста по созданию рилс (рилсмейкера)📍 Коми · Видео и аудио · 🕒 53 мин назадКонтакт ...",
-    "price": "В описании",
-    "url": "https://t.me/zakazy_it/652",
-    "category": "Веб-сайт",
-    "source": "TG (@zakazy_it)",
-    "published_at": "19.12 08:16",
-    "responses": "В ЛС",
-    "direct_contact": null,
-    "discovered_at": "2026-12-19T08:16:08+00:00"
-  },
-  {
-    "title": "🔔 Ищу монтажера, рилсмейкера и сторисмейкера📍 Видео и аудио · 🕒 34 мин назадКонтакт заказчика —...",
-    "price": "В описании",
-    "url": "https://t.me/zakazy_it/653",
-    "category": "Веб-сайт",
-    "source": "TG (@zakazy_it)",
-    "published_at": "19.12 09:46",
-    "responses": "В ЛС",
-    "direct_contact": null,
-    "discovered_at": "2026-12-19T09:46:24+00:00"
   }
 ]
